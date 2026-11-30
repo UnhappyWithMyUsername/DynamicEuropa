@@ -2318,13 +2318,11 @@
       </CheckConditionalAction>
     </ScriptedEvent>
  
- 
- 
     <ScriptedEvent identifier="Cargopodsalvageevent">
       <WaitAction time="5" />
       <SetDataAction identifier="Cargopodsalvaged" operation="set" value="0" />
       <TagAction criteria="itemtag:salvageobjective" tag="salvageobjective" />
-      <TagAction criteria="itemidentifier:outpostterminal" tag="outpostterminal" />
+      <TagAction criteria="itemidentifier:dockinghatch" tag="outpostdockinghatch" SubmarineType="Outpost"/>
       <TagAction criteria="itemtag:wreckdockingport" tag="wreckdockingport" />      
       <TagAction criteria="itemtag:poddockingport" tag="poddockingport" />
       <WaitAction time="2" />
@@ -2347,7 +2345,7 @@
       </CheckConditionalAction>
       <OnRoundEndAction>
         <!-- check if pod is in proximity to the change submarine terminal, there should be one in every docking module... -->
-        <TriggerAction target1tag="salvageobjective" target2tag="outpostterminal" applytotarget1="podreachedend" radius="5000" waitforinteraction="false" />
+        <TriggerAction target1tag="salvageobjective" target2tag="outpostdockinghatch" applytotarget1="podreachedend" radius="5000" waitforinteraction="false" />
         <CountTargetsAction targettag="podreachedend" minamount="1">
           <Success>
             <SetDataAction identifier="Cargopodsalvaged" operation="set" value="1" />
