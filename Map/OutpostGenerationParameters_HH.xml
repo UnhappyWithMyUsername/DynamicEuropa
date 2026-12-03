@@ -1,214 +1,214 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- DE: NOTHING CHANGED HERE YET | JUST PUT IT HERE IN CASE WE WANT TO ADJUST LATER -->
 <OutpostGenerationParameters>
-
-  <!-- Outposts not yet player owned, but typically generated through an event which then allows players to take it over -->
-  <OutpostConfig
-    identifier="buddingoutpost"
-    allowedlocationtypes="BuddingOutpost"
-    spawncrewinsideoutpost="false"
-    totalmodulecount="1"
-    appendtoreachtotalmodulecount="false"
-    minhallwaylength="200"
-    alwaysgeneratehallways="false"
-    triggerevents="bamboozled2"
-    SpawnNPCs="false">
-    <modulecount flag="BuddingOutpostAirlock" count="1"/>
-  </OutpostConfig>
-  
-  <!-- does not do much since player outposts are not procedurally generated, 
-      but can be used to configure settings such as SpawnCrewInsideOutpost -->
-  <OutpostConfig
-    identifier="playeroutpost"
-    minhallwaylength="0"
-    spawncrewinsideoutpost="true"
-    commonness="0"
-    SpawnNPCs="false">
-    <!-- NPCs don't normally spawn "spontaneously" in player-owned outpost, but if the population increases, the new NPCs are chosen from these -->
-    <npc from="outpostnpcs1" identifier="commoner"/>
-  </OutpostConfig>
-
-  <OutpostConfig
-    identifier="descendantoutpost"
-    replaceinradiation=""
-    totalmodulecount="10"
-    appendtoreachtotalmodulecount="false"
-    minhallwaylength="200"
-    alwaysgeneratehallways="false"
-    allowedlocationtypes="DescendantOutpost">
+  <Override>
+    <!-- Outposts not yet player owned, but typically generated through an event which then allows players to take it over -->
+    <OutpostConfig
+      identifier="buddingoutpost"
+      allowedlocationtypes="BuddingOutpost"
+      spawncrewinsideoutpost="false"
+      totalmodulecount="1"
+      appendtoreachtotalmodulecount="false"
+      minhallwaylength="200"
+      alwaysgeneratehallways="false"
+      triggerevents="bamboozled2"
+      SpawnNPCs="false">
+      <modulecount flag="BuddingOutpostAirlock" count="1"/>
+    </OutpostConfig>
     
-    <modulecount flag="Airlock" count="1"/>
-    <modulecount flag="EngineeringModule" count="1"/>
-    <modulecount flag="AdminModule" count="1"/>
-    <modulecount flag="CrewModule" order="1" count="1"/>
-    <modulecount flag="MedicalModule" order="1" count="1"/>
-    <modulecount flag="ResearchModule" order="2" count="1"/>
-    <modulecount flag="SecurityModule" order="2" count="1"/>
-    <modulecount flag="FarmingModule" order="2" count="1"/>
-
-    <modulecount flag="TurretModuleLeft" order="3" count="1" OutpostSideToAttachTo="Left" RequireDownwardsVisibility="true"/>
-    <modulecount flag="TurretModuleRight" order="3" count="1" OutpostSideToAttachTo="Right" RequireDownwardsVisibility="true"/>
-
-    <npcs>
-      <npc from="descendantoutpostnpcs" identifier="outpostmanagerdescendants" spawnpriority="10"/>
-      <npc from="descendantoutpostnpcs" identifier="securitynpcdescendants" spawnpriority="5"/>
-      <npc from="descendantoutpostnpcs" identifier="securitynpcdescendants"/>
-      <npc from="descendantoutpostnpcs" identifier="merchantoutpostdescendants" spawnpriority="3"/>
-      <npc from="descendantoutpostnpcs" identifier="hrmanagerdescendants" spawnpriority="2"/>
-      <npc from="descendantoutpostnpcs" identifier="outpostdoctordescendants" spawnpriority="2"/>
-      <npc from="descendantoutpostnpcs" identifier="subsalesnpcdescendants" spawnpriority="2"/>
-      <npc from="descendantoutpostnpcs" identifier="subupgradenpcdescendants" spawnpriority="1"/>
-      <npc from="descendantoutpostnpcs" identifier="reactoroperatordescendants" spawnpriority="1"/>
-      <npc from="descendantoutpostnpcs" identifier="merchantarmorydescendants" spawnpriority="1"/>
-      <npc from="descendantoutpostnpcs" identifier="merchantmedicaldescendants" spawnpriority="1"/>
-      <npc from="descendantoutpostnpcs" identifier="merchantengineeringdescendants" spawnpriority="1"/>
-      <npc from="descendantoutpostnpcs" identifier="merchantresearchdescendants" spawnpriority="1"/>
-      <npc from="descendantoutpostnpcs" identifier="farmerdescendants" spawnpriority="1"/>
-
-      <npc from="descendantoutpostnpcs" identifier="commonerdescendants"/>
-      <npc from="descendantoutpostnpcs" identifier="commonerdescendants"/>
-      <npc from="descendantoutpostnpcs" identifier="commonerdescendants"/>
-      <npc from="descendantoutpostnpcs" identifier="researcherdescendants"/>
-      <npc from="descendantoutpostnpcs" identifier="researcherdescendants"/>
-    </npcs>
-  </OutpostConfig>
-
-  <OutpostConfig
-    identifier="DescendantOutpost_Custom1"
-    totalmodulecount="1"
-    spawncrewinsideoutpost="false"
-    allowedlocationtypes="DescendantOutpost_Custom1"
-    OutpostFilePath="%ModDir%/Content/Map/Outposts/DescendantOutpost_Custom1.sub"
-    EntranceTag="OutpostEntrance"
-    SpawnNPCs="false"
-    alwaysdestructible="true"
-    alwaysrewireable="true"
-    allowstealing="true"
-    commonness="0">
-  </OutpostConfig>
-
-  <OutpostConfig
-    identifier="DescendantOutpost_EscalationEvent"
-    totalmodulecount="1"
-    spawncrewinsideoutpost="false"
-    allowedlocationtypes="DescendantOutpost_EscalationEvent"
-    OutpostFilePath="%ModDir%/Content/Map/Outposts/DescendantOutpost_Escalation.sub"
-    EntranceTag="OutpostEntrance"
-    SpawnNPCs="false"
-    alwaysdestructible="true"
-    alwaysrewireable="true"
-    allowstealing="false"
-    commonness="0">
-  </OutpostConfig>
-
-  <OutpostConfig
-    identifier="outpostdefense_mp"
-    totalmodulecount="11"
-    appendtoreachtotalmodulecount="false"
-    minhallwaylength="200"
-    AllowedGameModes="pvp,mission"
-    alwaysgeneratehallways="false"
-    allowedlocationtypes="Outpost">
-    <modulecount flag="Airlock" count="1"/>
-    <modulecount flag="EngineeringModule" count="1"/>
-    <modulecount flag="AdminModule" count="1"/>
-    <modulecount flag="CrewModule" order="1" count="1"/>
-    <modulecount flag="Armory_OutpostCombat" order="1" count="1"/>
-    <modulecount flag="MedicalModule" order="1" count="1"/>
-    <modulecount flag="CivBunksModule" order="2" count="1"/>
-    <modulecount flag="OptionalModule" order="3" probability="0.3" count="1"/>
-
-    <modulecount flag="TurretModuleLeft" order="4" count="1" OutpostSideToAttachTo="Left"/>
-    <modulecount flag="TurretModuleRight" order="4" count="1" OutpostSideToAttachTo="Right"/>
-    <modulecount flag="TurretModuleBottom" order="4" count="1" OutpostSideToAttachTo="Bottom"/>
-
-    <npcs>
-      <npc from="outpostnpcs1" identifier="outpostmanagercoalition" faction="coalition"/>
-      <npc from="outpostnpcs1" identifier="securitynpccoalition" faction="coalition"/>
-      <npc from="outpostnpcs1" identifier="securitynpccoalition" faction="coalition"/>
-
-      <npc from="outpostnpcs1" identifier="outpostmanagerseparatists" faction="separatists"/>
-      <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists"/>
-      <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists"/>
-
-      <npc from="outpostnpcs1" identifier="hrmanager"/>
-      <npc from="outpostnpcs1" identifier="subupgradenpc"/>
-      <npc from="outpostnpcs1" identifier="subsalesnpc"/>
-      <npc from="outpostnpcs1" identifier="reactoroperator"/>
-      <npc from="outpostnpcs1" identifier="merchantoutpost"/>
-      <npc from="outpostnpcs1" identifier="merchantmedical"/>
-      <npc from="outpostnpcs1" identifier="merchantengineering"/>
-      <npc from="outpostnpcs1" identifier="outpostdoctor"/>
+    <!-- does not do much since player outposts are not procedurally generated, 
+        but can be used to configure settings such as SpawnCrewInsideOutpost -->
+    <OutpostConfig
+      identifier="playeroutpost"
+      minhallwaylength="0"
+      spawncrewinsideoutpost="true"
+      commonness="0"
+      SpawnNPCs="false">
+      <!-- NPCs don't normally spawn "spontaneously" in player-owned outpost, but if the population increases, the new NPCs are chosen from these -->
       <npc from="outpostnpcs1" identifier="commoner"/>
-      <npc from="outpostnpcs1" identifier="commoner"/>
-      <npc from="outpostnpcs1" identifier="commoner"/>
-    </npcs>
-  </OutpostConfig>
+    </OutpostConfig>
 
-  <OutpostConfig
-    identifier="tormsdale"
-    totalmodulecount="8" 
-    minhallwaylength="200"
-    alwaysgeneratehallways="false"
-    allowedlocationtypes="tormsdale"
-    SpawnNPCs="False"
-    spawncrewinsideoutpost="false"
-    alwaysdestructible="true"
-    EnableAITargetForAllStructures="true"
-    alwaysrewireable="true"
-    allowstealing="false">
-    <!--
-      Abandoned outpost modules normally have ai targets on their structures disabled to prevent creatures 
-      from destroying them. This outpost should behave more similarly to normal outposts though, so we 
-      intentionally force enable them via EnableAITargetForAllStructures="true" so creatures
-      can attack walls and other structures as they would in a normal outpost.
-    -->
-    <modulecount flag="Airlock" count="1"/>
-    <modulecount flag="CrewModule" order="1" count="1"/>
-    <modulecount flag="AbandonedEngineeringModule" order="2" count="1"/>
-    <modulecount flag="AbandonedAdminModule" order="2" count="1"/>
-    <modulecount flag="AbandonedCrewModule" order="2" count="1"/>
-    <modulecount flag="AbandonedResearchModule" order="2" count="1"/>
-    <modulecount flag="AbandonedSecurityModule" order="2" count="1"/>
-    
-    <modulecount flag="TurretModuleBottom" order="4" count="1" OutpostSideToAttachTo="Bottom"/>
-  </OutpostConfig>
-
-  <OutpostConfig
-    identifier="tormsdale_saved"
-    totalmodulecount="8" 
-    minhallwaylength="200"
-    alwaysgeneratehallways="false"
-    allowedlocationtypes="tormsdale"
-    SpawnNPCs="True"
-    spawncrewinsideoutpost="false"
-    alwaysdestructible="true"
-    alwaysrewireable="true"
-    allowstealing="false">
-    <modulecount flag="Airlock" count="1"/>
-    <modulecount flag="CrewModule" order="1" count="1"/>
-    <modulecount flag="AbandonedEngineeringModule" order="2" count="1"/>
-    <modulecount flag="AbandonedAdminModule" order="2" count="1"/>
-    <modulecount flag="AbandonedCrewModule" order="2" count="1"/>
-    <modulecount flag="AbandonedResearchModule" order="2" count="1"/>
-    <modulecount flag="AbandonedSecurityModule" order="2" count="1"/>
-    
-    <modulecount flag="TurretModuleBottom" order="4" count="1" OutpostSideToAttachTo="Bottom"/>
-
-    <npcs>
-      <npc from="outpostnpcs1" identifier="outpostmanagerseparatists" faction="separatists" spawnpriority="10"/>
-      <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists" spawnpriority="5"/>
-      <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists" spawnpriority="1"/>
-      <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists"/>
+    <OutpostConfig
+      identifier="descendantoutpost"
+      replaceinradiation=""
+      totalmodulecount="10"
+      appendtoreachtotalmodulecount="false"
+      minhallwaylength="200"
+      alwaysgeneratehallways="false"
+      allowedlocationtypes="DescendantOutpost">
       
-      <npc from="outpostnpcs1" identifier="merchantmilitary" spawnpriority="2" />
-      
-      <npc from="outpostnpcs1" identifier="reactoroperator" spawnpriority="1"/>
-      <npc from="outpostnpcs1" identifier="outpostdoctor" spawnpriority="1"/>
-      <npc from="outpostnpcs1" identifier="commoner"/>
-      <npc from="outpostnpcs1" identifier="commoner"/>
-      <npc from="outpostnpcs1" identifier="commoner"/>
-    </npcs>
-  </OutpostConfig>
+      <modulecount flag="Airlock" count="1"/>
+      <modulecount flag="EngineeringModule" count="1"/>
+      <modulecount flag="AdminModule" count="1"/>
+      <modulecount flag="CrewModule" order="1" count="1"/>
+      <modulecount flag="MedicalModule" order="1" count="1"/>
+      <modulecount flag="ResearchModule" order="2" count="1"/>
+      <modulecount flag="SecurityModule" order="2" count="1"/>
+      <modulecount flag="FarmingModule" order="2" count="1"/>
 
+      <modulecount flag="TurretModuleLeft" order="3" count="1" OutpostSideToAttachTo="Left" RequireDownwardsVisibility="true"/>
+      <modulecount flag="TurretModuleRight" order="3" count="1" OutpostSideToAttachTo="Right" RequireDownwardsVisibility="true"/>
+
+      <npcs>
+        <npc from="descendantoutpostnpcs" identifier="outpostmanagerdescendants" spawnpriority="10"/>
+        <npc from="descendantoutpostnpcs" identifier="securitynpcdescendants" spawnpriority="5"/>
+        <npc from="descendantoutpostnpcs" identifier="securitynpcdescendants"/>
+        <npc from="descendantoutpostnpcs" identifier="merchantoutpostdescendants" spawnpriority="3"/>
+        <npc from="descendantoutpostnpcs" identifier="hrmanagerdescendants" spawnpriority="2"/>
+        <npc from="descendantoutpostnpcs" identifier="outpostdoctordescendants" spawnpriority="2"/>
+        <npc from="descendantoutpostnpcs" identifier="subsalesnpcdescendants" spawnpriority="2"/>
+        <npc from="descendantoutpostnpcs" identifier="subupgradenpcdescendants" spawnpriority="1"/>
+        <npc from="descendantoutpostnpcs" identifier="reactoroperatordescendants" spawnpriority="1"/>
+        <npc from="descendantoutpostnpcs" identifier="merchantarmorydescendants" spawnpriority="1"/>
+        <npc from="descendantoutpostnpcs" identifier="merchantmedicaldescendants" spawnpriority="1"/>
+        <npc from="descendantoutpostnpcs" identifier="merchantengineeringdescendants" spawnpriority="1"/>
+        <npc from="descendantoutpostnpcs" identifier="merchantresearchdescendants" spawnpriority="1"/>
+        <npc from="descendantoutpostnpcs" identifier="farmerdescendants" spawnpriority="1"/>
+
+        <npc from="descendantoutpostnpcs" identifier="commonerdescendants"/>
+        <npc from="descendantoutpostnpcs" identifier="commonerdescendants"/>
+        <npc from="descendantoutpostnpcs" identifier="commonerdescendants"/>
+        <npc from="descendantoutpostnpcs" identifier="researcherdescendants"/>
+        <npc from="descendantoutpostnpcs" identifier="researcherdescendants"/>
+      </npcs>
+    </OutpostConfig>
+
+    <OutpostConfig
+      identifier="DescendantOutpost_Custom1"
+      totalmodulecount="1"
+      spawncrewinsideoutpost="false"
+      allowedlocationtypes="DescendantOutpost_Custom1"
+      OutpostFilePath="%ModDir:home_and_harbor%/Content/Map/Outposts/DescendantOutpost_Custom1.sub"
+      EntranceTag="OutpostEntrance"
+      SpawnNPCs="false"
+      alwaysdestructible="true"
+      alwaysrewireable="true"
+      allowstealing="true"
+      commonness="0">
+    </OutpostConfig>
+
+    <OutpostConfig
+      identifier="DescendantOutpost_EscalationEvent"
+      totalmodulecount="1"
+      spawncrewinsideoutpost="false"
+      allowedlocationtypes="DescendantOutpost_EscalationEvent"
+      OutpostFilePath="%ModDir:home_and_harbor%/Content/Map/Outposts/DescendantOutpost_Escalation.sub"
+      EntranceTag="OutpostEntrance"
+      SpawnNPCs="false"
+      alwaysdestructible="true"
+      alwaysrewireable="true"
+      allowstealing="false"
+      commonness="0">
+    </OutpostConfig>
+
+    <OutpostConfig
+      identifier="outpostdefense_mp"
+      totalmodulecount="11"
+      appendtoreachtotalmodulecount="false"
+      minhallwaylength="200"
+      AllowedGameModes="pvp,mission"
+      alwaysgeneratehallways="false"
+      allowedlocationtypes="Outpost">
+      <modulecount flag="Airlock" count="1"/>
+      <modulecount flag="EngineeringModule" count="1"/>
+      <modulecount flag="AdminModule" count="1"/>
+      <modulecount flag="CrewModule" order="1" count="1"/>
+      <modulecount flag="Armory_OutpostCombat" order="1" count="1"/>
+      <modulecount flag="MedicalModule" order="1" count="1"/>
+      <modulecount flag="CivBunksModule" order="2" count="1"/>
+      <modulecount flag="OptionalModule" order="3" probability="0.3" count="1"/>
+
+      <modulecount flag="TurretModuleLeft" order="4" count="1" OutpostSideToAttachTo="Left"/>
+      <modulecount flag="TurretModuleRight" order="4" count="1" OutpostSideToAttachTo="Right"/>
+      <modulecount flag="TurretModuleBottom" order="4" count="1" OutpostSideToAttachTo="Bottom"/>
+
+      <npcs>
+        <npc from="outpostnpcs1" identifier="outpostmanagercoalition" faction="coalition"/>
+        <npc from="outpostnpcs1" identifier="securitynpccoalition" faction="coalition"/>
+        <npc from="outpostnpcs1" identifier="securitynpccoalition" faction="coalition"/>
+
+        <npc from="outpostnpcs1" identifier="outpostmanagerseparatists" faction="separatists"/>
+        <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists"/>
+        <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists"/>
+
+        <npc from="outpostnpcs1" identifier="hrmanager"/>
+        <npc from="outpostnpcs1" identifier="subupgradenpc"/>
+        <npc from="outpostnpcs1" identifier="subsalesnpc"/>
+        <npc from="outpostnpcs1" identifier="reactoroperator"/>
+        <npc from="outpostnpcs1" identifier="merchantoutpost"/>
+        <npc from="outpostnpcs1" identifier="merchantmedical"/>
+        <npc from="outpostnpcs1" identifier="merchantengineering"/>
+        <npc from="outpostnpcs1" identifier="outpostdoctor"/>
+        <npc from="outpostnpcs1" identifier="commoner"/>
+        <npc from="outpostnpcs1" identifier="commoner"/>
+        <npc from="outpostnpcs1" identifier="commoner"/>
+      </npcs>
+    </OutpostConfig>
+
+    <OutpostConfig
+      identifier="tormsdale"
+      totalmodulecount="8" 
+      minhallwaylength="200"
+      alwaysgeneratehallways="false"
+      allowedlocationtypes="tormsdale"
+      SpawnNPCs="False"
+      spawncrewinsideoutpost="false"
+      alwaysdestructible="true"
+      EnableAITargetForAllStructures="true"
+      alwaysrewireable="true"
+      allowstealing="false">
+      <!--
+        Abandoned outpost modules normally have ai targets on their structures disabled to prevent creatures 
+        from destroying them. This outpost should behave more similarly to normal outposts though, so we 
+        intentionally force enable them via EnableAITargetForAllStructures="true" so creatures
+        can attack walls and other structures as they would in a normal outpost.
+      -->
+      <modulecount flag="Airlock" count="1"/>
+      <modulecount flag="CrewModule" order="1" count="1"/>
+      <modulecount flag="AbandonedEngineeringModule" order="2" count="1"/>
+      <modulecount flag="AbandonedAdminModule" order="2" count="1"/>
+      <modulecount flag="AbandonedCrewModule" order="2" count="1"/>
+      <modulecount flag="AbandonedResearchModule" order="2" count="1"/>
+      <modulecount flag="AbandonedSecurityModule" order="2" count="1"/>
+      
+      <modulecount flag="TurretModuleBottom" order="4" count="1" OutpostSideToAttachTo="Bottom"/>
+    </OutpostConfig>
+
+    <OutpostConfig
+      identifier="tormsdale_saved"
+      totalmodulecount="8" 
+      minhallwaylength="200"
+      alwaysgeneratehallways="false"
+      allowedlocationtypes="tormsdale"
+      SpawnNPCs="True"
+      spawncrewinsideoutpost="false"
+      alwaysdestructible="true"
+      alwaysrewireable="true"
+      allowstealing="false">
+      <modulecount flag="Airlock" count="1"/>
+      <modulecount flag="CrewModule" order="1" count="1"/>
+      <modulecount flag="AbandonedEngineeringModule" order="2" count="1"/>
+      <modulecount flag="AbandonedAdminModule" order="2" count="1"/>
+      <modulecount flag="AbandonedCrewModule" order="2" count="1"/>
+      <modulecount flag="AbandonedResearchModule" order="2" count="1"/>
+      <modulecount flag="AbandonedSecurityModule" order="2" count="1"/>
+      
+      <modulecount flag="TurretModuleBottom" order="4" count="1" OutpostSideToAttachTo="Bottom"/>
+
+      <npcs>
+        <npc from="outpostnpcs1" identifier="outpostmanagerseparatists" faction="separatists" spawnpriority="10"/>
+        <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists" spawnpriority="5"/>
+        <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists" spawnpriority="1"/>
+        <npc from="outpostnpcs1" identifier="securitynpcseparatists" faction="separatists"/>
+        
+        <npc from="outpostnpcs1" identifier="merchantmilitary" spawnpriority="2" />
+        
+        <npc from="outpostnpcs1" identifier="reactoroperator" spawnpriority="1"/>
+        <npc from="outpostnpcs1" identifier="outpostdoctor" spawnpriority="1"/>
+        <npc from="outpostnpcs1" identifier="commoner"/>
+        <npc from="outpostnpcs1" identifier="commoner"/>
+        <npc from="outpostnpcs1" identifier="commoner"/>
+      </npcs>
+    </OutpostConfig>
+  </Override>
 </OutpostGenerationParameters>
