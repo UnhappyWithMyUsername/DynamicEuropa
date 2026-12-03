@@ -13,6 +13,17 @@
   
   <!--OUTPOST EVENTS-->
   <Override>
+    
+    <!--Always trigger on Uusi-Turcu -->
+    <EventSet identifier="outpostevent.uusiturcu" locationtype="uusi-turcu" chooserandom="false">
+      <ScriptedEvent identifier="blastfromthepast" />
+    </EventSet>
+    <!--Always trigger on New Iapetus -->
+    <EventSet identifier="outpostevent.newiapetus" locationtype="newiapetus" chooserandom="false">
+      <ScriptedEvent identifier="newiapetusevent_coalition" />
+      <ScriptedEvent identifier="newiapetusevent_separatist" />
+    </EventSet>
+
     <!-- <EventSet identifier="bankingoutpostevents" leveltype="outpost" locationtype="colony,city,military,blockade,research,hospital,hydroponics,factory,shipyard" allowatstart="true" minleveldifficulty="0" maxleveldifficulty="80" chooserandom="false" ignorecooldown="true" additive="true" selectalways="true">
       <ScriptedEvent identifier="getcoalitionbankloan" commonness="100" probability="1.0" faction="coalition"/>
       <ScriptedEvent identifier="getseparatistsbankloan" commonness="100" probability="1.0" faction="separatists"/>
@@ -53,7 +64,6 @@
     </EventSet>
     
     <EventSet identifier="outpostevents" leveltype="outpost" locationtype="construction,outpost,settlement,colony,city,camp,base,military,blockade,survey,mine,study,research,clinic,hospital,hydroponics,factory,shipyard,huskchurch,sinkingcircus,PirateOutpost" allowatstart="true" minleveldifficulty="0" maxleveldifficulty="80" chooserandom="false" ignorecooldown="true">
-
 
       <!-- OUTPOST TAKEOVER EVENTS -->
       <!-- OUTPOST TAKEOVER EVENTS -->
@@ -423,6 +433,8 @@
         <ScriptedEvent identifier="fanclub" commonness="100" />
         <ScriptedEvent identifier="shockjock" commonness="60" />
         <ScriptedEvent identifier="manandhisraptor1" commonness="50" />
+        <ScriptedEvent identifier="timetrials" commonness="90"/>
+        <ScriptedEvent identifier="speakingbananaevent" commonness="5" />
         <ScriptedEvent identifier="assassinationofjacovsubra2" commonness="100" />
         <ScriptedEvent identifier="assassinationofjacovsubra3" commonness="100" />
         <ScriptedEvent identifier="propaganda" commonness="100" faction="coalition" /> <!-- technically a separatist event, but takes place in coalition outposts -->
@@ -722,12 +734,29 @@
       <EventSet identifier="outpostevent.city.always" minleveldifficulty="0" maxleveldifficulty="100" locationtype="city,military" allowatstart="true" exhaustible="false" ignorecooldown="true">
         <ScriptedEvent identifier="shootingrangeevent" commonness="100" probability="1" />
       </EventSet> 
+      
+      <!-- Events specific to optional modules, always try these - since they don't do anything if the optional module isn't there -->
+      <!-- Requires storage modules -->
+      <!-- Disabled for now 
+      <EventSet identifier="outpostevents.any.optionalmodules" minleveldifficulty="0" maxleveldifficulty="80" allowatstart="true" chooserandom="false" onceperoutpost="true">
+        <EventSet identifier="engineeringstorage" minleveldifficulty="0" maxleveldifficulty="80" allowatstart="true" chooserandom="true" onceperoutpost="true">
+          <ScriptedEvent identifier="lostengineeringsupplies" commonness="60" />
+          <ScriptedEvent identifier="malfunctioningdefensebot" commonness="40" />
+        </EventSet>
+        <ScriptedEvent identifier="lostvaluables" commonness="100" />
+        <ScriptedEvent identifier="lostclownstorage" commonness="100" />
+      </EventSet>
+      -->
 
       <!-- RUIN LORE EVENTS, made them occur in civilian + research outposts  -->
       <!--Always trigger when past difficulty 15, unless completed. Foreshadows explore alien ruins event set, completing part 1 of that set first will block this event.-->
       <EventSet identifier="ruinmissionforeshadowing" minleveldifficulty="15" locationtype="settlement,colony,city,study,research,huskchurch">
         <ScriptedEvent identifier="associate" />
       </EventSet>      
+      <!--Always trigger before difficulty 15, unless completed, but not on the very first outpost typically. uusiturcu_educationalprogram guides player to Uusi-Turcu, from which 'blastfromthepast' continues towards New Iapetus. -->
+      <EventSet identifier="outpostevent.start" minleveldifficulty="1" locationtype="outpost,settlement,colony,city,study,research,factory,shipyard" maxleveldifficulty="15" chooserandom="false">
+        <ScriptedEvent identifier="uusiturcu_educationalprogram" />
+      </EventSet>
       <!--Always trigger when past difficulty 25, unless completed. Introduces alien ruins.-->
       <EventSet identifier="ruinintroduction" allowatstart="true" minleveldifficulty="25" locationtype="settlement,colony,city,study,research,huskchurch">
         <ScriptedEvent identifier="badvibrations1" />
