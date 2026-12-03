@@ -1,5 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <contentpackage name="DynamicEuropa" modversion="2.0.280" corepackage="False" steamworkshopid="2532991202" gameversion="1.15.33.2" AccentColor="{R:255 G:255 B:255 A:255}">
+  <Dependency identifier="home_and_harbor" isoptional="true" order="Above" steamappids="3714450" />
+
+  <FileGroup>
+    <Conditional dependencies="home_and_harbor" />
+    <RandomEvents file="%ModDir%/Events/EventSets_HH.xml" />
+    <LocationTypes file="%ModDir%/Map/LocationTypes_HH.xml" />
+    <OutpostConfig file="%ModDir%/Map/OutpostGenerationParameters_HH.xml" />
+    <PurchasableOutpostModules file="%ModDir%/Content/Map/Outposts/OutpostModulePrefabs_HH.xml" />
+  </FileGroup>
+
   <Afflictions file="%ModDir%/Integrations/Hungry Europans/Content/Afflictions.xml" />
   <Afflictions file="%ModDir%/Characters/Special Creatures/Lithomorph/LithomorphAfflictions.xml" />
   <Jobs file="%ModDir%/NPCPrefabs/Jobs.xml" />
