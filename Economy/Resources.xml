@@ -21,7 +21,7 @@
   </VariableResource>
   <SimpleResource identifier="wealth" defaultamount="5,15" amounttexts="0:wealthamount.tiny,10:wealthamount.low,20:wealthamount.average,50:wealthamount.high,100:wealthamount.veryhigh" 
                   ShowInResourcesUI="true" MenuOrder="2">
-    <Icon texture="%ModDir%/Content/UI/DLCIconAtlas.png" sourcerect="384,384,64,64" tile="false" maintainaspectratio="true"/>
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="384,384,64,64" tile="false" maintainaspectratio="true"/>
     <Override locationtype="buddingoutpost" hidden="true" />
     <Override locationtype="abandoned" hidden="true" />
     <!-- force special locations to always have high wealth (can be rationalized as them being supported by the faction) -->
@@ -110,7 +110,7 @@
   </SimpleResource>
   
   <ResearchPointResource identifier="researchpoints" hidden="true">
-    <Icon texture="%ModDir%/Content/UI/DLCIconAtlas.png" sourcerect="320,384,64,64" tile="false" maintainaspectratio="true" origin="0.5,0.5"/>
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="320,384,64,64" tile="false" maintainaspectratio="true" origin="0.5,0.5"/>
   </ResearchPointResource>
     
   <!-- Negative feedback loop: The more wealth an outpost has, the more 'lazy' inhabitants get (less incentive to work). Should prevent wealth scaling too much, while also allowing outposts to bounce back if they're not doing well. -->
@@ -156,7 +156,7 @@
   -->
   <!-- Current population is calculated based on the base population and the amount of NPCs killed recently. -->
   <LinkedResource identifier="currentpopulation" source="OutpostData::CurrentPopulation" readonly="true" simulatedvalue="12" amounttexts="0:populationcount.none,1:populationcount.tiny,5:populationcount.low,8:populationcount.average,15:populationcount.high,24:populationcount.veryhigh" softmaxvalueintooltip="bunks">
-    <Icon texture="%ModDir%/Content/UI/DLCIconAtlas.png" sourcerect="64,384,64,64" tile="false" maintainaspectratio="true"/>
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="64,384,64,64" tile="false" maintainaspectratio="true"/>
     <Override locationtype="buddingoutpost" hidden="true" simulatedvalue="3" />
     <Override locationtype="abandoned" hidden="true" />
     <Override locationtype="city" simulatedvalue="18" />
@@ -352,7 +352,7 @@
   ########################################
   -->
   <FacilityResource identifier="bunks" simulatedvalue="16" maxamount="20">
-    <Icon texture="%ModDir%/Content/UI/DLCIconAtlas.png" sourcerect="64,448,64,64" tile="false" maintainaspectratio="true"/>
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="64,448,64,64" tile="false" maintainaspectratio="true"/>
     <Override locationtype="mine" simulatedvalue="18" maxamount="30" />
     <Override locationtype="research" simulatedvalue="20" maxamount="30" />
     <Override locationtype="military" simulatedvalue="24" maxamount="30" />
@@ -364,7 +364,7 @@
     <Item tag="bunksingle" ratio="1"/>
     <ResourceStatusIndicator identifier="overcrowded">
       <Conditional resource="bunks" condition="lt currentpopulation"/>
-      <icon texture="%ModDir%/Content/UI/DLCIconAtlas.png" sourcerect="256,0,128,128" color="195,136,60,255" origin="0,0"/>
+      <icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="256,0,128,128" color="195,136,60,255" origin="0,0"/>
     </ResourceStatusIndicator>
   </FacilityResource>
   <FacilityResource identifier="ethanolpowergenerator" hidden="true" simulatedvalue="0">
@@ -620,7 +620,7 @@
       <PriceMultiplier ItemTags="fooditem,vanillafooditem" Multiplier="0.75" IncreaseAvailability="true" />
     </ResourceStatusIndicator>
 
-    <Icon texture="%ModDir%/Content/UI/DLCIconAtlas.png" sourcerect="128,384,64,64" tile="false" maintainaspectratio="true"/>
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="128,384,64,64" tile="false" maintainaspectratio="true"/>
     <!-- reduce food by an amount equal to the population (1 inhabitant eats "one food" per world step) -->
     <Generation LogTextTag="economylog.foodeatenbypopulation" RelatedResource="currentpopulation">
       <Conditional resource="food" condition="gte 0"/>
@@ -705,6 +705,11 @@
   <!-- Cooked fish and plants, raw meat from creatures, snacks -->
   <ItemResource identifier="basicfood" defaultamount="12,16" maxamount="100" itemratio="0.5" Hidden="true" LogAsResource="food">
     <Override locationtype="TutorialOutpost" defaultamount="9,10" />
+    <Override locationtype="hydroponics" defaultamount="24,32" />
+    <Override locationtype="outpost" defaultamount="8,12" />
+    <Override locationtype="settlement" defaultamount="12,16" />
+    <Override locationtype="colony" defaultamount="16,20" />
+    <Override locationtype="colony" defaultamount="20,30" />
     <Override locationtype="city" defaultamount="30,42" />
     <Override locationtype="uusi-turcu" defaultamount="30,42" />
     <Override locationtype="newiapetus" defaultamount="30,42" />
@@ -733,6 +738,10 @@
   <!-- Cooked meat from creatures, mixed food items, drinks -->
   <ItemResource identifier="luxuryfood" defaultamount="5,8" maxamount="100" itemratio="0.2" Hidden="true" LogAsResource="food">
     <Override locationtype="TutorialOutpost" defaultamount="1,2" />
+    <Override locationtype="hydroponics" defaultamount="12,16" />
+    <Override locationtype="outpost" defaultamount="5,8" />
+    <Override locationtype="settlement" defaultamount="5,8" />
+    <Override locationtype="colony" defaultamount="6,10" />
     <Override locationtype="city" defaultamount="10,16" />
     <Override locationtype="uusi-turcu" defaultamount="10,16" />
     <Override locationtype="newiapetus" defaultamount="10,16" />
@@ -918,7 +927,11 @@
   <ItemResource identifier="security_weaponammo" LogAsResource="goods_military" itemratio="3" maxamount="60" defaultamount="20,23" SpawnOrder="1" Hidden="true">
     <Override locationtype="playeroutpost" maxamount="640" />
     <Override locationtype="TutorialOutpost" defaultamount="0,0" />
+    <Override locationtype="camp" defaultamount="16,24" />
+    <Override locationtype="base" defaultamount="24,30" />
     <Override locationtype="military" defaultamount="30,40" />
+    <Override locationtype="blockade" defaultamount="12,16" />
+    <Override locationtype="colony" defaultamount="8,12" />
     <Override locationtype="city" defaultamount="30,40" />
     <Override locationtype="uusi-turcu" defaultamount="30,40" />
     <Override locationtype="newiapetus" defaultamount="30,40" />
@@ -966,7 +979,11 @@
 
   <ItemResource identifier="security_weapons" LogAsResource="goods_military" itemratio="1" maxamount="25" defaultamount="9,12" Hidden="true">
     <Override locationtype="playeroutpost" maxamount="640" />
+    <Override locationtype="camp" defaultamount="10,12" />
+    <Override locationtype="base" defaultamount="12,14" />
     <Override locationtype="military" defaultamount="14,16" />
+    <Override locationtype="blockade" defaultamount="8,10" />
+    <Override locationtype="colony" defaultamount="4,6" />
     <Override locationtype="city" defaultamount="14,16" />
     <Override locationtype="uusi-turcu" defaultamount="14,16" />
     <Override locationtype="newiapetus" defaultamount="14,16" />
@@ -1250,7 +1267,7 @@
                     ShowInResourcesUI="true" ShowItemsInResourcesUI="true" MenuOrder="5">
     <Override locationtype="buddingoutpost" hidden="true" />
     <Override locationtype="abandoned" hidden="true" />
-    <Icon texture="%ModDir%/Content/UI/DLCIconAtlas.png" sourcerect="0,384,64,64" tile="false" maintainaspectratio="true"/>
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="0,384,64,64" tile="false" maintainaspectratio="true"/>
 
     <!--Disabled: better covered with more detailed messages.. ResourceStatusIndicator identifier="lowsecurity">
       <Conditional resource="security" condition="lte 25"/>
@@ -1341,7 +1358,7 @@
   <!-- Consumable produced goods.-->
   <CombinedResource identifier="producedgoods" amounttexts="0:producedgoodsamount.tiny,30:producedgoodsamount.low,70:producedgoodsamount.average,120:producedgoodsamount.high,150:producedgoodsamount.veryhigh" maxamount="200"
                     ShowInResourcesUI="true" ShowItemsInResourcesUI="true" MenuOrder="4">
-    <Icon texture="%ModDir%/Content/UI/DLCIconAtlas.png" sourcerect="192,384,64,64" tile="false" maintainaspectratio="true"/>
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="192,384,64,64" tile="false" maintainaspectratio="true"/>
     <Override locationtype="buddingoutpost" hidden="true" />
     <Override locationtype="abandoned" hidden="true" />
 
@@ -1477,7 +1494,9 @@
   <ItemResource identifier="goods_research" defaultamount="0,0" itemratio="0.5" maxamount="50" LogAsResource="goods_research">
     <Override locationtype="playeroutpost" maxamount="640" itemratio="1" />
     <!-- Always show all items in playeroutposts -->
+    <Override locationtype="study" defaultamount="10,15" />
     <Override locationtype="research" defaultamount="20,30" />
+    <Override locationtype="huskchurch" defaultamount="15,25" />
 
     <!-- Generate goods_research based on population, IF there is a researchstation. -->
     <Generation LogTextTag="economylog.goodsproduction" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost">
@@ -1541,8 +1560,9 @@
   <ItemResource identifier="goods_mining" defaultamount="0,4" maxamount="50" itemratio="0.5" LogAsResource="goods_mining">
     <Override locationtype="playeroutpost" maxamount="640" itemratio="1" />
     <!-- Always show all items in playeroutposts -->
+    <Override locationtype="factory" defaultamount="10,18" />
     <Override locationtype="mine" defaultamount="15,24" />
-    <Override locationtype="military" defaultamount="12,16" />
+    <Override locationtype="military" defaultamount="4,8" />
     <Override locationtype="TutorialOutpost" defaultamount="1,2" />
     <!-- don't allow these special locations to run out of mining goods (causes issues with goods_essentials generation) -->
     <Override locationtype="uusi-turcu" defaultamount="15,18" minamount="2" />
