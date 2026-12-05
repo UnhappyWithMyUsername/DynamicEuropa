@@ -13,16 +13,6 @@
   
   <!--OUTPOST EVENTS-->
   <Override>
-    
-    <!--Always trigger on Uusi-Turcu -->
-    <EventSet identifier="outpostevent.uusiturcu" locationtype="uusi-turcu" chooserandom="false">
-      <ScriptedEvent identifier="blastfromthepast" />
-    </EventSet>
-    <!--Always trigger on New Iapetus -->
-    <EventSet identifier="outpostevent.newiapetus" locationtype="newiapetus" chooserandom="false">
-      <ScriptedEvent identifier="newiapetusevent_coalition" />
-      <ScriptedEvent identifier="newiapetusevent_separatist" />
-    </EventSet>
 
     <!-- <EventSet identifier="bankingoutpostevents" leveltype="outpost" locationtype="colony,city,military,blockade,research,hospital,hydroponics,factory,shipyard" allowatstart="true" minleveldifficulty="0" maxleveldifficulty="80" chooserandom="false" ignorecooldown="true" additive="true" selectalways="true">
       <ScriptedEvent identifier="getcoalitionbankloan" commonness="100" probability="1.0" faction="coalition"/>
@@ -758,9 +748,9 @@
       <!--Always trigger when past difficulty 15, unless completed. Foreshadows explore alien ruins event set, completing part 1 of that set first will block this event.-->
       <EventSet identifier="ruinmissionforeshadowing" minleveldifficulty="15" locationtype="settlement,colony,city,study,research,huskchurch">
         <ScriptedEvent identifier="associate" />
-      </EventSet>      
+      </EventSet>
       <!--Always trigger before difficulty 15, unless completed, but not on the very first outpost typically. uusiturcu_educationalprogram guides player to Uusi-Turcu, from which 'blastfromthepast' continues towards New Iapetus. -->
-      <EventSet identifier="outpostevent.start" minleveldifficulty="1" locationtype="outpost,settlement,colony,city,study,research,factory,shipyard" maxleveldifficulty="15" chooserandom="false">
+      <EventSet identifier="outpostevent.start" minleveldifficulty="1" locationtype="outpost,settlement,colony,city,study,research,clinic,hospital,factory,shipyard" maxleveldifficulty="15" chooserandom="false">
         <ScriptedEvent identifier="uusiturcu_educationalprogram" />
       </EventSet>
       <!--Always trigger when past difficulty 25, unless completed. Introduces alien ruins.-->
@@ -771,6 +761,16 @@
       <EventSet identifier="outpostevent.nowayout" minleveldifficulty="50" locationtype="settlement,colony,city,study,research,huskchurch">
         <ScriptedEvent identifier="nowayout" />
       </EventSet>
+    <!--Always trigger on Uusi-Turcu -->
+    <EventSet identifier="outpostevent.uusiturcu" locationtype="uusi-turcu" chooserandom="false" >
+      <ScriptedEvent identifier="blastfromthepast" />
+    </EventSet>
+    <!--Always trigger on New Iapetus -->
+    <EventSet identifier="outpostevent.newiapetus" locationtype="newiapetus" chooserandom="false" >
+      <ScriptedEvent identifier="newiapetusevent_coalition" />
+      <ScriptedEvent identifier="newiapetusevent_separatist" />
+    </EventSet>
+
       
       
       <!-- ////////////////////////// -->
