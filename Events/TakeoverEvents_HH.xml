@@ -413,11 +413,108 @@
                     <CountTargetsAction minamount="1" targettag="banditstation">
                       <Failure>
                         <CountTargetsAction minamount="1" targettag="churchstation">
-                          <Failure>                        
+                          <Failure>
+                            <CountTargetsAction minamount="1" targettag="churchstation">
+                              <Failure />
+                              <Success>
+                                <!-- tag all NPCs on the outpost to count towards overall kill goal -->
+                                <TagAction criteria="speciesname:Human" submarinetype="Outpost" team="FriendlyNPC" tag="desnpc" />
+                                <!-- tag all security related NPCs with an additional tag to check if a player attacked one of those to consider this a takeover attempt | avoids triggering a takeover when a player defends themselves against attacking NPCs from other events -->
+                                <TagAction criteria="humanprefabidentifier:outpostmanagerdescendants" submarinetype="Outpost" team="FriendlyNPC" tag="dessecnpc" ContinueIfNoTargetsFound="true" />
+                                <TagAction criteria="humanprefabidentifier:securitynpcdescendants" submarinetype="Outpost" team="FriendlyNPC" tag="dessecnpc" ContinueIfNoTargetsFound="true" />
+                                <TagAction criteria="humanprefabidentifier:securitynpcdescendants_nocyberraptor" submarinetype="Outpost" team="FriendlyNPC" tag="dessecnpc" ContinueIfNoTargetsFound="true" />
+                                <TagAction criteria="humanprefabidentifier:securitynpcdescendants_noloot" submarinetype="Outpost" team="FriendlyNPC" tag="dessecnpc" ContinueIfNoTargetsFound="true" />
+                                <TagAction criteria="jobidentifier:cosoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
+                                <TagAction criteria="jobidentifier:sepsoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
+                                <Label name="cocheckforinitiated" />
+                                <!-- check if a player has performed a criminal act | caused by fleeing arrest or shooting someone (sadly also caused by defending yourself from NPCs triggered to attack you from other events) -->
+                                <CheckConditionalAction targettag="player">
+                                  <Conditional IsCriminal="true" />
+                                  <Success>
+                                    <!-- continue to check for NPC injuries caused by players -->
+                                  </Success>
+                                  <Failure>
+                                    <WaitAction time="1" />
+                                    <GoTo name="descheckforinitiated" />
+                                  </Failure>
+                                </CheckConditionalAction>
+                                <!-- check if a criminal player caused damage to a security related NPC before continueing the event and considering the outpost attacked for a takeover -->
+                                <!-- TODO: Figure out a way to prevent this from triggering if the NPC receiving the afflictions is part of another event that may require the player to hurt the NPC -->
+                                <!-- TODO: Once above TODO is addressed, copy this mechanic over into the other station takeover (sep, ban, chu) parts of this event -->
+                                <CheckAfflictionAction targettag="dessecnpc" sourcecharacter="player" identifier="gunshotwound" minstrength="20">
+                                  <Failure>
+                                    <CheckAfflictionAction targettag="dessecnpc" sourcecharacter="player" identifier="lacerations" minstrength="20">
+                                      <Failure>
+                                        <CheckAfflictionAction targettag="dessecnpc" sourcecharacter="player" identifier="blunttrauma" minstrength="20">
+                                          <Failure>
+                                            <CheckAfflictionAction targettag="dessecnpc" sourcecharacter="player" identifier="internaldamage" minstrength="20">
+                                              <Failure>
+                                                <WaitAction time="1" />
+                                                <GoTo name="descheckforinitiated" />
+                                              </Failure>
+                                              <Success>
+                                                <!-- continue and trigger takeover state -->
+                                              </Success>
+                                            </CheckAfflictionAction>
+                                          </Failure>
+                                          <Success>
+                                            <!-- continue and trigger takeover state -->
+                                          </Success>
+                                        </CheckAfflictionAction>
+                                      </Failure>
+                                      <Success>
+                                        <!-- continue and trigger takeover state -->
+                                      </Success>
+                                    </CheckAfflictionAction>
+                                  </Failure>
+                                  <Success>
+                                    <!-- continue and trigger takeover state -->
+                                  </Success>
+                                </CheckAfflictionAction>
+                                <ReputationAction targettype="Faction" identifier="coalition" increase="-200" />
+                                <!-- spawn more soldiers out of sight randomly in the outpost to fight -->
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                                <!-- spawn even more soldiers in multiplayer depending on how many players are present -->
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="2" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="2" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="3" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="3" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="4" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="4" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="5" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="5" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="6" ContinueIfFailedToSpawn="true" />
+                                <SpawnAction NPCSetIdentifier="descendantoutpostnpcs" NPCIdentifier="securitynpcdescendants_nocyberraptor" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="dessecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="6" ContinueIfFailedToSpawn="true" />
+                                <Label name="descheckforcomplete" />
+                                <!-- turn the entire outpost hostile -->
+                                <NPCChangeTeamAction npctag="desnpc" teamtag="Team2" />
+                                <NPCChangeTeamAction npctag="prisoner" teamtag="FriendlyNPC" />
+                                <NPCChangeTeamAction npctag="hostage" teamtag="FriendlyNPC" />
+                                <!-- check if all security related enemies have been killed -->
+                                <CountTargetsAction targettag="dessecnpc" CompareToTarget="cosecnpc" MinPercentageRelativeToTarget="100">
+                                  <!-- complete mission if 100% of security personell is dead -->
+                                  <Conditional isdead="True"/>
+                                  <Success>
+                                    <!-- turn outpost friendly again, mark any jailbreak missions successful and trigger the dialog to claim the outpost -->
+                                    <NPCChangeTeamAction npctag="desnpc" teamtag="FriendlyNPC" />
+                                    <CombatAction combatmode="Arrest" npctag="attackers" enemytag="desnpc" isinstigator="true" guardreaction="none" witnessreaction="none" />
+                                    <TriggerEventAction identifier="outpostconquered_basic" />
+                                  </Success>
+                                  <Failure>
+                                    <Waitaction time="1" />
+                                    <GoTo name="descheckforcomplete" />
+                                  </Failure>
+                                </CountTargetsAction>
+                              </Success>
+                            </CountTargetsAction>
                           </Failure>
                           <Success>
                             <TagAction criteria="speciesname:Human" submarinetype="Outpost" team="FriendlyNPC" tag="chunpc"/>
                             <TagAction criteria="jobidentifier:cosoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
+                            <TagAction criteria="jobidentifier:sepsoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
                             <ReputationAction targettype="Faction" identifier="separatists" increase="-200" />
                             <NPCChangeTeamAction npctag="chunpc" teamtag="Team2" />
                             <NPCChangeTeamAction npctag="prisoner" teamtag="FriendlyNPC" />
@@ -442,6 +539,7 @@
                       <Success>
                         <TagAction criteria="speciesname:Human" submarinetype="Outpost" team="FriendlyNPC" tag="bannpc"/>
                         <TagAction criteria="jobidentifier:cosoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
+                        <TagAction criteria="jobidentifier:sepsoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
                         <ReputationAction targettype="Faction" identifier="separatists" increase="-200" />
                         <NPCChangeTeamAction npctag="bannpc" teamtag="Team2" />
                         <NPCChangeTeamAction npctag="prisoner" teamtag="FriendlyNPC" />
@@ -464,17 +562,86 @@
                     </CountTargetsAction>
                   </Failure>
                   <Success>
-                    <TagAction criteria="speciesname:Human" submarinetype="Outpost" team="FriendlyNPC" tag="sepnpc"/>
+                    <!-- tag all NPCs on the outpost to count towards overall kill goal -->
+                    <TagAction criteria="speciesname:Human" submarinetype="Outpost" team="FriendlyNPC" tag="sepnpc" />
+                    <!-- tag all security related NPCs with an additional tag to check if a player attacked one of those to consider this a takeover attempt | avoids triggering a takeover when a player defends themselves against attacking NPCs from other events -->
+                    <TagAction criteria="humanprefabidentifier:outpostmanagerseparatists" submarinetype="Outpost" team="FriendlyNPC" tag="sepsecnpc" ContinueIfNoTargetsFound="true" />
+                    <TagAction criteria="humanprefabidentifier:securitynpcseparatists" submarinetype="Outpost" team="FriendlyNPC" tag="sepsecnpc" ContinueIfNoTargetsFound="true" />
+                    <TagAction criteria="humanprefabidentifier:securitynpc" submarinetype="Outpost" team="FriendlyNPC" tag="sepsecnpc" ContinueIfNoTargetsFound="true" />
+                    <TagAction criteria="humanprefabidentifier:soldierseparatists" submarinetype="Outpost" team="FriendlyNPC" tag="sepsecnpc" ContinueIfNoTargetsFound="true" />
+                    <TagAction criteria="humanprefabidentifier:sergeantseparatists" submarinetype="Outpost" team="FriendlyNPC" tag="sepsecnpc" ContinueIfNoTargetsFound="true" />
                     <TagAction criteria="jobidentifier:cosoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
+                    <Label name="sepcheckforinitiated" />
+                    <!-- check if a player has performed a criminal act | caused by fleeing arrest or shooting someone (sadly also caused by defending yourself from NPCs triggered to attack you from other events) -->
+                    <CheckConditionalAction targettag="player">
+                      <Conditional IsCriminal="true" />
+                      <Success>
+                        <!-- continue to check for NPC injuries caused by players -->
+                      </Success>
+                      <Failure>
+                        <WaitAction time="1" />
+                        <GoTo name="sepcheckforinitiated" />
+                      </Failure>
+                    </CheckConditionalAction>
+                    <!-- check if a criminal player caused damage to a security related NPC before continueing the event and considering the outpost attacked for a takeover -->
+                    <CheckAfflictionAction targettag="sepsecnpc" sourcecharacter="player" identifier="gunshotwound" minstrength="20">
+                      <Failure>
+                        <CheckAfflictionAction targettag="sepsecnpc" sourcecharacter="player" identifier="lacerations" minstrength="20">
+                          <Failure>
+                            <CheckAfflictionAction targettag="sepsecnpc" sourcecharacter="player" identifier="blunttrauma" minstrength="20">
+                              <Failure>
+                                <CheckAfflictionAction targettag="sepsecnpc" sourcecharacter="player" identifier="internaldamage" minstrength="20">
+                                  <Failure>
+                                    <WaitAction time="1" />
+                                    <GoTo name="sepcheckforinitiated" />
+                                  </Failure>
+                                  <Success>
+                                    <!-- continue and trigger takeover state -->
+                                  </Success>
+                                </CheckAfflictionAction>
+                              </Failure>
+                              <Success>
+                                <!-- continue and trigger takeover state -->
+                              </Success>
+                            </CheckAfflictionAction>
+                          </Failure>
+                          <Success>
+                            <!-- continue and trigger takeover state -->
+                          </Success>
+                        </CheckAfflictionAction>
+                      </Failure>
+                      <Success>
+                        <!-- continue and trigger takeover state -->
+                      </Success>
+                    </CheckAfflictionAction>
                     <ReputationAction targettype="Faction" identifier="separatists" increase="-200" />
+                    <!-- spawn more soldiers out of sight randomly in the outpost to fight -->
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                    <!-- spawn even more soldiers in multiplayer depending on how many players are present -->
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="2" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="2" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="3" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="3" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="4" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="4" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="5" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="5" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="6" ContinueIfFailedToSpawn="true" />
+                    <SpawnAction NPCSetIdentifier="de_separatistscombat" NPCIdentifier="soldierseparatists" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="sepsecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="6" ContinueIfFailedToSpawn="true" />
+                    <Label name="sepcheckforcomplete" />
+                    <!-- turn the entire outpost hostile -->
                     <NPCChangeTeamAction npctag="sepnpc" teamtag="Team2" />
                     <NPCChangeTeamAction npctag="prisoner" teamtag="FriendlyNPC" />
                     <NPCChangeTeamAction npctag="hostage" teamtag="FriendlyNPC" />
-                    <Label name="sepcheckforcomplete" />
-                    <CountTargetsAction targettag="sepnpc" CompareToTarget="sepnpc" MinPercentageRelativeToTarget="75">
-                      <!-- complete mission if >75% enemies dead -->
+                    <!-- check if all security related enemies have been killed -->
+                    <CountTargetsAction targettag="sepsecnpc" CompareToTarget="sepsecnpc" MinPercentageRelativeToTarget="100">
+                      <!-- complete mission if 100% of security personell is dead -->
                       <Conditional isdead="True"/>
                       <Success>
+                        <!-- turn outpost friendly again, mark any jailbreak missions successful and trigger the dialog to claim the outpost -->
                         <NPCChangeTeamAction npctag="sepnpc" teamtag="FriendlyNPC" />
                         <CombatAction combatmode="Arrest" npctag="attackers" enemytag="sepnpc" isinstigator="true" guardreaction="none" witnessreaction="none" />
                         <MissionStateAction missionidentifier="jailbreak_coalition" operation="Set" value="1" />
@@ -489,22 +656,40 @@
                 </CountTargetsAction>
               </Failure>
               <Success>
+                <!-- tag all NPCs on the outpost to count towards overall kill goal -->
                 <TagAction criteria="speciesname:Human" submarinetype="Outpost" team="FriendlyNPC" tag="conpc" />
+                <!-- tag all security related NPCs with an additional tag to check if a player attacked one of those to consider this a takeover attempt | avoids triggering a takeover when a player defends themselves against attacking NPCs from other events -->
+                <TagAction criteria="humanprefabidentifier:outpostmanagercoalition" submarinetype="Outpost" team="FriendlyNPC" tag="cosecnpc" ContinueIfNoTargetsFound="true" />
+                <TagAction criteria="humanprefabidentifier:securitynpccoalition" submarinetype="Outpost" team="FriendlyNPC" tag="cosecnpc" ContinueIfNoTargetsFound="true" />
+                <TagAction criteria="humanprefabidentifier:securitynpc" submarinetype="Outpost" team="FriendlyNPC" tag="cosecnpc" ContinueIfNoTargetsFound="true" />
+                <TagAction criteria="humanprefabidentifier:soldiercoalition" submarinetype="Outpost" team="FriendlyNPC" tag="cosecnpc" ContinueIfNoTargetsFound="true" />
+                <TagAction criteria="humanprefabidentifier:sergeantcoalition" submarinetype="Outpost" team="FriendlyNPC" tag="cosecnpc" ContinueIfNoTargetsFound="true" />
                 <TagAction criteria="jobidentifier:sepsoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
-                <Label name="cocheckforcomplete" />
-                <!-- check if a player caused damage to an NPC before continueing the event and considering the outpost attacked for a takeover -->
+                <Label name="cocheckforinitiated" />
+                <!-- check if a player has performed a criminal act | caused by fleeing arrest or shooting someone (sadly also caused by defending yourself from NPCs triggered to attack you from other events) -->
+                <CheckConditionalAction targettag="player">
+                  <Conditional IsCriminal="true" />
+                  <Success>
+                    <!-- continue to check for NPC injuries caused by players -->
+                  </Success>
+                  <Failure>
+                    <WaitAction time="1" />
+                    <GoTo name="cocheckforinitiated" />
+                  </Failure>
+                </CheckConditionalAction>
+                <!-- check if a criminal player caused damage to a security related NPC before continueing the event and considering the outpost attacked for a takeover -->
                 <!-- TODO: Figure out a way to prevent this from triggering if the NPC receiving the afflictions is part of another event that may require the player to hurt the NPC -->
                 <!-- TODO: Once above TODO is addressed, copy this mechanic over into the other station takeover (sep, ban, chu) parts of this event -->
-                <CheckAfflictionAction targettag="conpc" sourcecharacter="player" identifier="gunshotwound" minstrength="20">
+                <CheckAfflictionAction targettag="cosecnpc" sourcecharacter="player" identifier="gunshotwound" minstrength="20">
                   <Failure>
-                    <CheckAfflictionAction targettag="conpc" sourcecharacter="player" identifier="lacerations" minstrength="20">
+                    <CheckAfflictionAction targettag="cosecnpc" sourcecharacter="player" identifier="lacerations" minstrength="20">
                       <Failure>
-                        <CheckAfflictionAction targettag="conpc" sourcecharacter="player" identifier="blunttrauma" minstrength="20">
+                        <CheckAfflictionAction targettag="cosecnpc" sourcecharacter="player" identifier="blunttrauma" minstrength="20">
                           <Failure>
-                            <CheckAfflictionAction targettag="conpc" sourcecharacter="player" identifier="internaldamage" minstrength="20">
+                            <CheckAfflictionAction targettag="cosecnpc" sourcecharacter="player" identifier="internaldamage" minstrength="20">
                               <Failure>
                                 <WaitAction time="1" />
-                                <GoTo name="cocheckforcomplete" />
+                                <GoTo name="cocheckforinitiated" />
                               </Failure>
                               <Success>
                                 <!-- continue and trigger takeover state -->
@@ -526,13 +711,33 @@
                   </Success>
                 </CheckAfflictionAction>
                 <ReputationAction targettype="Faction" identifier="coalition" increase="-200" />
+                <!-- spawn more soldiers out of sight randomly in the outpost to fight -->
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" ContinueIfFailedToSpawn="true" />
+                <!-- spawn even more soldiers in multiplayer depending on how many players are present -->
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="2" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="2" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="3" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="3" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="4" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="4" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="5" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="5" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="6" ContinueIfFailedToSpawn="true" />
+                <SpawnAction NPCSetIdentifier="de_coalitioncombat" NPCIdentifier="soldiercoalition" teamid="Team2" LootingIsStealing="true" SpawnLocation="Outpost" TargetTag="cosecnpc" AllowInPlayerView="false" AllowDuplicates="true" MinPlayerCount="6" ContinueIfFailedToSpawn="true" />
+                <Label name="cocheckforcomplete" />
+                <!-- turn the entire outpost hostile -->
                 <NPCChangeTeamAction npctag="conpc" teamtag="Team2" />
                 <NPCChangeTeamAction npctag="prisoner" teamtag="FriendlyNPC" />
                 <NPCChangeTeamAction npctag="hostage" teamtag="FriendlyNPC" />
-                <CountTargetsAction targettag="conpc" CompareToTarget="conpc" MinPercentageRelativeToTarget="75">
-                  <!-- complete mission if >75% enemies dead  -->
+                <!-- check if all security related enemies have been killed -->
+                <CountTargetsAction targettag="cosecnpc" CompareToTarget="cosecnpc" MinPercentageRelativeToTarget="100">
+                  <!-- complete mission if 100% of security personell is dead -->
                   <Conditional isdead="True"/>
                   <Success>
+                    <!-- turn outpost friendly again, mark any jailbreak missions successful and trigger the dialog to claim the outpost -->
                     <NPCChangeTeamAction npctag="conpc" teamtag="FriendlyNPC" />
                     <CombatAction combatmode="Arrest" npctag="attackers" enemytag="conpc" isinstigator="true" guardreaction="none" witnessreaction="none" />
                     <MissionStateAction missionidentifier="jailbreak_separatists" operation="Set" value="1" />
@@ -549,6 +754,7 @@
           </Failure>
         </CheckDataAction>
       </ScriptedEvent>
+
       <!-- \\\\\ H&H EVENT OVERRIDE TO DISABLE INITIAL WAITACTION ///// -->
         <ScriptedEvent identifier="outpostconquered_basic" tags="outpostconquered">
           <!-- stop fighting right away, the conversation prompt prevents the players from moving or defending themselves -->
