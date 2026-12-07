@@ -402,6 +402,7 @@
             <TagAction criteria="player" tag="player" ContinueIfNoTargetsFound="true" />
             <TagAction criteria="humanprefabidentifier:outpostmanagercoalition" tag="coalitionstation" ContinueIfNoTargetsFound="true" />
             <TagAction criteria="humanprefabidentifier:outpostmanagerseparatists" tag="separatiststation" ContinueIfNoTargetsFound="true" />
+            <TagAction criteria="humanprefabidentifier:outpostmanagerdescendants" tag="descendantstation" ContinueIfNoTargetsFound="true" />
             <TagAction criteria="humanprefabidentifier:outpostmanagerpirate" tag="banditstation" ContinueIfNoTargetsFound="true" />
             <TagAction criteria="humanprefabidentifier:outpostmanagerhusk" tag="churchstation" ContinueIfNoTargetsFound="true" />
             <TagAction criteria="itemtag:reactor" tag="targetreactor" submarinetype="Outpost" ContinueIfNoTargetsFound="true" />
@@ -414,7 +415,7 @@
                       <Failure>
                         <CountTargetsAction minamount="1" targettag="churchstation">
                           <Failure>
-                            <CountTargetsAction minamount="1" targettag="churchstation">
+                            <CountTargetsAction minamount="1" targettag="descendantstation">
                               <Failure />
                               <Success>
                                 <!-- tag all NPCs on the outpost to count towards overall kill goal -->
@@ -515,7 +516,52 @@
                             <TagAction criteria="speciesname:Human" submarinetype="Outpost" team="FriendlyNPC" tag="chunpc"/>
                             <TagAction criteria="jobidentifier:cosoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
                             <TagAction criteria="jobidentifier:sepsoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
-                            <ReputationAction targettype="Faction" identifier="separatists" increase="-200" />
+                            <Label name="chucheckforinitiated" />
+                            <!-- check if a player has performed a criminal act | caused by fleeing arrest or shooting someone (sadly also caused by defending yourself from NPCs triggered to attack you from other events) -->
+                            <CheckConditionalAction targettag="player">
+                              <Conditional IsCriminal="true" />
+                              <Success>
+                                <!-- continue to check for NPC injuries caused by players -->
+                              </Success>
+                              <Failure>
+                                <WaitAction time="1" />
+                                <GoTo name="chucheckforinitiated" />
+                              </Failure>
+                            </CheckConditionalAction>
+                            <!-- check if a criminal player caused damage to a security related NPC before continueing the event and considering the outpost attacked for a takeover -->
+                            <CheckAfflictionAction targettag="chunpc" sourcecharacter="player" identifier="gunshotwound" minstrength="20">
+                              <Failure>
+                                <CheckAfflictionAction targettag="chunpc" sourcecharacter="player" identifier="lacerations" minstrength="20">
+                                  <Failure>
+                                    <CheckAfflictionAction targettag="chunpc" sourcecharacter="player" identifier="blunttrauma" minstrength="20">
+                                      <Failure>
+                                        <CheckAfflictionAction targettag="chunpc" sourcecharacter="player" identifier="internaldamage" minstrength="20">
+                                          <Failure>
+                                            <WaitAction time="1" />
+                                            <GoTo name="chucheckforinitiated" />
+                                          </Failure>
+                                          <Success>
+                                            <!-- continue and trigger takeover state -->
+                                          </Success>
+                                        </CheckAfflictionAction>
+                                      </Failure>
+                                      <Success>
+                                        <!-- continue and trigger takeover state -->
+                                      </Success>
+                                    </CheckAfflictionAction>
+                                  </Failure>
+                                  <Success>
+                                    <!-- continue and trigger takeover state -->
+                                  </Success>
+                                </CheckAfflictionAction>
+                              </Failure>
+                              <Success>
+                                <!-- continue and trigger takeover state -->
+                              </Success>
+                            </CheckAfflictionAction>
+                            <Label name="chucheckforcomplete" />
+                            <!-- turn the entire outpost hostile -->
+                            <ReputationAction targettype="Faction" identifier="huskcult" increase="-200" />
                             <NPCChangeTeamAction npctag="chunpc" teamtag="Team2" />
                             <NPCChangeTeamAction npctag="prisoner" teamtag="FriendlyNPC" />
                             <NPCChangeTeamAction npctag="hostage" teamtag="FriendlyNPC" />
@@ -540,6 +586,50 @@
                         <TagAction criteria="speciesname:Human" submarinetype="Outpost" team="FriendlyNPC" tag="bannpc"/>
                         <TagAction criteria="jobidentifier:cosoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
                         <TagAction criteria="jobidentifier:sepsoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
+                        <Label name="bancheckforinitiated" />
+                        <!-- check if a player has performed a criminal act | caused by fleeing arrest or shooting someone (sadly also caused by defending yourself from NPCs triggered to attack you from other events) -->
+                        <CheckConditionalAction targettag="player">
+                          <Conditional IsCriminal="true" />
+                          <Success>
+                            <!-- continue to check for NPC injuries caused by players -->
+                          </Success>
+                          <Failure>
+                            <WaitAction time="1" />
+                            <GoTo name="bancheckforinitiated" />
+                          </Failure>
+                        </CheckConditionalAction>
+                        <!-- check if a criminal player caused damage to a security related NPC before continueing the event and considering the outpost attacked for a takeover -->
+                        <CheckAfflictionAction targettag="bannpc" sourcecharacter="player" identifier="gunshotwound" minstrength="20">
+                          <Failure>
+                            <CheckAfflictionAction targettag="bannpc" sourcecharacter="player" identifier="lacerations" minstrength="20">
+                              <Failure>
+                                <CheckAfflictionAction targettag="bannpc" sourcecharacter="player" identifier="blunttrauma" minstrength="20">
+                                  <Failure>
+                                    <CheckAfflictionAction targettag="bannpc" sourcecharacter="player" identifier="internaldamage" minstrength="20">
+                                      <Failure>
+                                        <WaitAction time="1" />
+                                        <GoTo name="bancheckforinitiated" />
+                                      </Failure>
+                                      <Success>
+                                        <!-- continue and trigger takeover state -->
+                                      </Success>
+                                    </CheckAfflictionAction>
+                                  </Failure>
+                                  <Success>
+                                    <!-- continue and trigger takeover state -->
+                                  </Success>
+                                </CheckAfflictionAction>
+                              </Failure>
+                              <Success>
+                                <!-- continue and trigger takeover state -->
+                              </Success>
+                            </CheckAfflictionAction>
+                          </Failure>
+                          <Success>
+                            <!-- continue and trigger takeover state -->
+                          </Success>
+                        </CheckAfflictionAction>
+                        <!-- turn the entire outpost hostile -->
                         <ReputationAction targettype="Faction" identifier="separatists" increase="-200" />
                         <NPCChangeTeamAction npctag="bannpc" teamtag="Team2" />
                         <NPCChangeTeamAction npctag="prisoner" teamtag="FriendlyNPC" />
