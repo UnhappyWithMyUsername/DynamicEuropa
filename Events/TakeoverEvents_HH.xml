@@ -846,34 +846,190 @@
       </ScriptedEvent>
 
       <!-- \\\\\ H&H EVENT OVERRIDE TO DISABLE INITIAL WAITACTION ///// -->
-        <ScriptedEvent identifier="outpostconquered_basic" tags="outpostconquered">
-          <!-- stop fighting right away, the conversation prompt prevents the players from moving or defending themselves -->
-          <OutpostCeasefireAction />
-          <!--<WaitAction time="5" />-->
-          <ConversationAction text="EventText.outpostconquered_basic.c1" eventsprite="NoticeBoard">
-            <Option text="EventText.outpostclaimable_basic.o5">          
-              <!-- claim the outpost -->
-              <ConversationAction text="EventText.outpostclaimable_basic.o5.c1" eventsprite="NoticeBoard" />
-              <!-- the takeover penalties are applied in outpostclaimingprompt after the ownership change -->
-              <SetDataAction identifier="outpostclaimedbyforce" value="true"/>
-              <TriggerEventAction identifier="outpostclaimingprompt" />
-              <!-- reputation clamped below -60 (hostile) -->
-              <ReputationAction TargetType="Location" Increase="-5" Max="-60.5" />
-            </Option>
-            <Option text="EventText.outpostclaimable_basic.o6" endconversation="true">
-              <!-- stop fighting, but don't claim the outpost -->
-              <ConversationAction text="EventText.outpostclaimable_basic.o6.c1" eventsprite="NoticeBoard" />
-              <ReputationAction TargetType="Location" Increase="-5" />
-            </Option>
-            <Option text="EventText.outpostclaimable_basic.o7" endconversation="true">
-              <!-- refuse to accept surrender and keep attacking -->
-              <ConversationAction text="EventText.outpostclaimable_basic.o7.c1" eventsprite="NoticeBoard" />
-              <ReputationAction TargetType="Location" Increase="-5" Max="-60.5" />
-              <!-- after the conversation, so the fighting doesn't resume while the prompt is still open -->
-              <OutpostCeasefireAction Enabled="false" />
-            </Option>
-          </ConversationAction>
-        </ScriptedEvent>
+      <ScriptedEvent identifier="outpostconquered_basic" tags="outpostconquered">
+        <!-- stop fighting right away, the conversation prompt prevents the players from moving or defending themselves -->
+        <OutpostCeasefireAction />
+        <!--<WaitAction time="5" />-->
+        <ConversationAction text="EventText.outpostconquered_basic.c1" eventsprite="NoticeBoard">
+          <Option text="EventText.outpostclaimable_basic.o5">          
+            <!-- claim the outpost -->
+            <ConversationAction text="EventText.outpostclaimable_basic.o5.c1" eventsprite="NoticeBoard" />
+            <!-- the takeover penalties are applied in outpostclaimingprompt after the ownership change -->
+            <SetDataAction identifier="outpostclaimedbyforce" value="true"/>
+            <TriggerEventAction identifier="outpostclaimingprompt" />
+            <!-- reputation clamped below -60 (hostile) -->
+            <ReputationAction TargetType="Location" Increase="-5" Max="-60.5" />
+          </Option>
+          <Option text="EventText.outpostclaimable_basic.o6" endconversation="true">
+            <!-- stop fighting, but don't claim the outpost -->
+            <ConversationAction text="EventText.outpostclaimable_basic.o6.c1" eventsprite="NoticeBoard" />
+            <ReputationAction TargetType="Location" Increase="-5" />
+          </Option>
+          <Option text="EventText.outpostclaimable_basic.o7" endconversation="true">
+            <!-- refuse to accept surrender and keep attacking -->
+            <ConversationAction text="EventText.outpostclaimable_basic.o7.c1" eventsprite="NoticeBoard" />
+            <ReputationAction TargetType="Location" Increase="-5" Max="-60.5" />
+            <!-- after the conversation, so the fighting doesn't resume while the prompt is still open -->
+            <OutpostCeasefireAction Enabled="false" />
+          </Option>
+        </ConversationAction>
+      </ScriptedEvent>
+
+      <!-- \\\\\ H&H EVENT OVERRIDE TO LOCK FACTION CLAIMING BEHIND OFFICIAL FIRST TAKEOVER MISSION ///// -->
+      <ScriptedEvent identifier="outpostclaimingprompt">
+        <!-- reset data for dialog options to recheck on every event call -->
+        <SetDataAction identifier="canclaimforcoalition" value="false"/>
+        <CheckDataAction identifier="completedseparatiststakeover" condition="gt 1">
+          <Success>
+            <CheckReputationAction targettype="faction" identifier="coalition" condition="gte 20">
+              <Success>
+                <CheckLocationAction RequiredFaction="coalition">
+                  <Failure>
+                    <!-- friendly with coalition, official takeover completed, location not owned by coalition -->
+                    <SetDataAction identifier="canclaimforcoalition" value="true"/>
+                  </Failure>
+                </CheckLocationAction>
+              </Success>
+            </CheckReputationAction>
+          </Success>
+        </CheckDataAction>
+
+        <!-- reset data for dialog options to recheck on every event call -->
+        <SetDataAction identifier="canclaimforseparatists" value="false"/>
+        <CheckDataAction identifier="completedseparatiststakeover" condition="gt 1">
+          <Success>
+            <CheckReputationAction targettype="faction" identifier="separatists" condition="gte 20">
+              <Success>
+                <CheckLocationAction RequiredFaction="separatists">
+                  <Failure>
+                    <!-- friendly with separatists, official takeover completed, location not owned by coalition -->
+                    <SetDataAction identifier="canclaimforseparatists" value="true"/>
+                  </Failure>
+                </CheckLocationAction>
+              </Success>
+            </CheckReputationAction>
+          </Success>
+        </CheckDataAction>
+
+        <!-- TODO: Add option to claim for Descendants? (Might not make sense lore-wise) -->
+
+        <CheckDataAction identifier="canclaimforcoalition" condition="true">
+          <Success>
+            <CheckDataAction identifier="canclaimforseparatists" condition="true">
+              <Success>
+                <!-- friendly and completed takeover with both factions (Unlikely to happen, but kept in just in case) -->
+                <ConversationAction text="EventText.outpostclaimable_basic.asktoclaim" eventsprite="NoticeBoard">
+                  <Option text="EventText.outpostclaimable_basic.o1" endconversation="true">
+                    <GoTo name="claimforplayer" />
+                  </Option>
+                  <Option text="EventText.outpostclaimable_basic.claimforcoalition" endconversation="true">
+                    <GoTo name="claimforcoalition" />
+                  </Option>
+                  <Option text="EventText.outpostclaimable_basic.claimforseparatists" endconversation="true">
+                    <GoTo name="claimforseparatists" />
+                  </Option>
+                  <Option text="EventText.outpostclaimable_basic.o2" endconversation="true">
+                    <GoTo name="end" />
+                  </Option>
+                </ConversationAction>
+              </Success>
+              <Failure>
+                <!-- friendly with coalition, not with separatists -->
+                <ConversationAction text="EventText.outpostclaimable_basic.asktoclaim" eventsprite="NoticeBoard">
+                  <Option text="EventText.outpostclaimable_basic.o1" endconversation="true">
+                    <GoTo name="claimforplayer" />
+                  </Option>
+                  <Option text="EventText.outpostclaimable_basic.claimforcoalition" endconversation="true">
+                    <GoTo name="claimforcoalition" />
+                  </Option>
+                  <Option text="EventText.outpostclaimable_basic.o2" endconversation="true">
+                    <GoTo name="end" />
+                  </Option>
+                </ConversationAction>
+              </Failure>
+            </CheckDataAction>
+          </Success>
+          <Failure>
+            <CheckDataAction identifier="canclaimforseparatists" condition="true">
+              <Success>
+                <!-- friendly with separatists, not with coalition-->
+                <ConversationAction text="EventText.outpostclaimable_basic.asktoclaim" eventsprite="NoticeBoard">
+                  <Option text="EventText.outpostclaimable_basic.o1" endconversation="true">
+                    <GoTo name="claimforplayer" />
+                  </Option>
+                  <Option text="EventText.outpostclaimable_basic.claimforseparatists" endconversation="true">
+                    <GoTo name="claimforseparatists" />
+                  </Option>
+                  <Option text="EventText.outpostclaimable_basic.o2" endconversation="true">
+                    <GoTo name="end" />
+                  </Option>
+                </ConversationAction>
+              </Success>
+              <Failure>
+                <!-- not friendly with either faction -->
+                <ConversationAction text="EventText.outpostclaimable_basic.asktoclaim" eventsprite="NoticeBoard">
+                  <Option text="EventText.outpostclaimable_basic.o1" endconversation="true">
+                    <GoTo name="claimforplayer" />
+                  </Option>
+                  <Option text="EventText.outpostclaimable_basic.o2" endconversation="true">
+                    <GoTo name="end" />
+                  </Option>
+                </ConversationAction>
+              </Failure>
+            </CheckDataAction>
+          </Failure>
+        </CheckDataAction>
+
+        <Label name="claimforcoalition" />
+        <ModifyLocationAction faction="coalition" ResetKilledCharacters="true" />
+        <CheckLocationAction RequiredLocationType="DescendantOutpost">
+          <Success>
+            <ModifyLocationAction Type="outpost" />
+          </Success>
+        </CheckLocationAction>
+        <CheckLocationAction RequiredLocationType="abandoned">
+          <Success>
+            <ModifyLocationAction Type="outpost" />
+          </Success>
+        </CheckLocationAction>
+        <MessageBoxAction Text="EventText.outpostclaimable_basic.claimedforcoalition" IconStyle="CoalitionIcon" />
+        <ReputationAction targettype="Faction" identifier="coalition" increase="15" />
+        <!-- ensure there's at least some population so they outpost doesn't just get immediately abandoned again -->
+        <ModifyResourceAction Resource="basepopulation" Operation="Set" Value="5" TargetLocation="CurrentLocation"/>
+        <GoTo name="end" />
+
+        <Label name="claimforseparatists" />
+        <ModifyLocationAction faction="separatists" ResetKilledCharacters="true" />
+        <CheckLocationAction RequiredLocationType="DescendantOutpost">
+          <Success>
+            <ModifyLocationAction Type="outpost" />
+          </Success>
+        </CheckLocationAction>
+        <CheckLocationAction RequiredLocationType="abandoned">
+          <Success>
+            <ModifyLocationAction Type="outpost" />
+          </Success>
+        </CheckLocationAction>
+        <MessageBoxAction Text="EventText.outpostclaimable_basic.claimedforseparatists" IconStyle="SeparatistIcon" />
+        <ReputationAction targettype="Faction" identifier="separatists" increase="15" />
+        <!-- ensure there's at least some population so they outpost doesn't just get immediately abandoned again -->
+        <ModifyResourceAction Resource="basepopulation" Operation="Set" Value="5" TargetLocation="CurrentLocation"/>
+        <GoTo name="end" />
+
+        <Label name="claimforplayer" />
+        <SetOutpostOwnershipAction IsPlayerOwned="true" force="true" />
+        <CheckDataAction identifier="outpostclaimedbyforce" condition="true">
+          <Success>
+            <!-- applied after the ownership change, because changing the location type resets the outpost's resources -->
+            <!-- outpost happiness is reduced by a lot for some time after the forced takeover -->
+            <ModifyResourceAction Resource="happiness" Operation="Subtract" Value="25" Duration="10" TargetLocation="CurrentLocation" LogTextTag="economylog.happiness.decreasedbytakeover" />
+            <ModifyResourceAction Resource="timesincetakenover" Operation="Set" Value="0" TargetLocation="CurrentLocation" />
+          </Success>
+        </CheckDataAction>
+
+        <Label name="end" />
+        <SetDataAction identifier="outpostclaimedbyforce" value="false"/>
+      </ScriptedEvent>
 
       <!-- Reset the takeoverinprogress data to false to allow triggering a manual takeover or destroying an outpost again -->
       <ScriptedEvent identifier="resettakeoverdata">
