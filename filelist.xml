@@ -1,10 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="DynamicEuropa" modversion="2.0.281" corepackage="False" steamworkshopid="2532991202" gameversion="1.15.34.1" AccentColor="{R:255 G:255 B:255 A:255}">
-
-  <Dependency identifier="home_and_harbor" isoptional="true" order="Above" steamappids="3714450" />
-
+<contentpackage name="DynamicEuropa" modversion="2.0.282" corepackage="False" steamworkshopid="2532991202" gameversion="1.15.34.1" AccentColor="{R:255 G:255 B:255 A:255}">
+  <Dependency identifier="home_and_harbor" names="" ids="" SteamAppIds="3714450" isoptional="True" order="Above" />
   <FileGroup>
-    <Conditional dependencies="home_and_harbor" />
+    <Conditional dependencies="home_and_harbor" operator="Or" />
     <RandomEvents file="%ModDir%/Events/EventSets_HH.xml" />
     <RandomEvents file="%ModDir%/Events/TakeoverEvents_HH.xml" />
     <LocationTypes file="%ModDir%/Map/LocationTypes_HH.xml" />
@@ -13,10 +11,9 @@
     <OutpostResources file="%ModDir%/Economy/Resources.xml" />
   </FileGroup>
   <FileGroup>
-    <Conditional dependencies="neq home_and_harbor" />
+    <Conditional dependencies="neq home_and_harbor" operator="Or" />
     <RandomEvents file="%ModDir%/Events/TakeoverEvents.xml" />
   </FileGroup>
-
   <Afflictions file="%ModDir%/Integrations/Hungry Europans/Content/Afflictions.xml" />
   <Afflictions file="%ModDir%/Characters/Special Creatures/Lithomorph/LithomorphAfflictions.xml" />
   <Jobs file="%ModDir%/NPCPrefabs/Jobs.xml" />
@@ -243,8 +240,6 @@
   <OutpostModule file="%ModDir%/Modules/StarterOutpost/StarterOutpost_Docking_AFTER.sub" />
   <OutpostModule file="%ModDir%/Modules/StarterOutpost/StarterOutpost_Main_AFTER.sub" />
   <OutpostModule file="%ModDir%/Modules/Station/Medical_Medium_G3.sub" />
-  <OutpostModule file="%ModDir%/Modules/Station_Pirate/PirateAdminClub-L.sub" />
-  <OutpostModule file="%ModDir%/Modules/Station_Pirate/PirateAdminClub-R.sub" />
   <OutpostModule file="%ModDir%/Modules/StarterOutpost/StarterOutpost_Main.sub" />
   <Submarine file="%ModDir%/Wrecks/CargoPod.sub" />
   <Wreck file="%ModDir%/Wrecks/WreckPodHolder.sub" />
@@ -342,4 +337,6 @@
   <OutpostModule file="%ModDir%/Modules/Station/Docking_Study_01.sub" />
   <OutpostModule file="%ModDir%/Modules/Station/Docking_Survey_01.sub" />
   <OutpostModule file="%ModDir%/Modules/Station_Pirate/PirateDockingModule_01.sub" />
+  <OutpostModule file="%ModDir%/Modules/Station_Pirate/PirateAdminClub-L.sub" />
+  <OutpostModule file="%ModDir%/Modules/Station_Pirate/PirateAdminClub-R.sub" />
 </contentpackage>
