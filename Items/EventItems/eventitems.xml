@@ -155,8 +155,8 @@
     <Holdable slots="Any,RightHand,LeftHand" holdangle="30" handle1="-10,0" msg="ItemMsgPickUpSelect" />
   </Item>
 
-  <!-- Nuclear Bomb -->
-  <Item name="Nuclear Bomb" identifier="de_nuclearbomb" tags="mediumitem,provocative,nuclearbomb" health="60" description="A nuclear bomb, causing a massive fallout after detonation, killing everything in its path. 60 seconds until detonation when armed." scale="0.4" category="Machine" isshootable="true" canflipx="false" impactsoundtag="impact_metal_heavy" hideconditionbar="true" hideinmenus="true">
+  <!-- Nuclear Bomb used in lairs -->
+  <Item name="Nuclear Bomb" identifier="de_nuclearbomb" tags="mediumitem,provocative,nuclearbomb" health="5" description="" scale="0.4" category="Machine" isshootable="true" canflipx="false" impactsoundtag="impact_metal_heavy" hideconditionbar="true" hideinmenus="true">
     <Sprite texture="%ModDir:2532991202%/Items/DE-ItemsAtlas.png" sourcerect="250,109,256,117" depth="0.6" premultiplyalpha="false" origin="0.5,0.5" />
     <ContainedSprite texture="%ModDir:2532991202%/Items/DE-ItemsAtlas.png" sourcerect="250,109,256,117" usewhenattached="true" decorativespritebehavior="HideWhenNotVisible" depth="0.501" origin="0.5,0.5" />
     <Body width="254" height="115" density="10.5" />
@@ -189,9 +189,9 @@
         <TriggerEvent identifier="nuclearbombexplosion" />
       </StatusEffect>
       <StatusEffect type="OnBroken" target="This" delay="0.2" sonardisruption="1.0" disabledeltatime="true" stackable="false">
-        <Explosion range="1800" ballastfloradamage="10000" structuredamage="5000" itemdamage="5000" force="50.0" severlimbsprobability="1.0" ignorecover="true" DistanceFalloff="false">
+        <Explosion range="2000" ballastfloradamage="10000" structuredamage="5000" itemdamage="5000" force="50.0" severlimbsprobability="1.0" ignorecover="true" DistanceFalloff="true">
           <Affliction identifier="explosiondamage" strength="1000" />
-          <Affliction identifier="radiationsickness" strength="1000" />
+          <Affliction identifier="radiationsickness" strength="200" />
           <Affliction identifier="burn" strength="800" />
           <Affliction identifier="stun" strength="20" />
         </Explosion>
@@ -226,7 +226,7 @@
       <StatusEffect type="Always" target="This" condition="-1">
         <ParticleEmitter particle="risingbubbles" anglemin="0" anglemax="360" particlespersecond="50" velocitymin="0" velocitymax="50" scalemin="1" scalemax="6" distancemin="0" distancemax="500" />
       </StatusEffect>
-      <StatusEffect type="Always" target="NearbyCharacters" range="5500" interval="0.3" disabledeltatime="true" multiplyafflictionsbymaxvitality="true">
+      <StatusEffect type="Always" target="NearbyCharacters" range="2000" interval="0.3" disabledeltatime="true" multiplyafflictionsbymaxvitality="true">
         <Affliction identifier="radiationsickness" strength="1.0" />
         <!-- Enhanced Reactors compatibility -->
         <Affliction identifier="contaminated" strength="1.0" />
