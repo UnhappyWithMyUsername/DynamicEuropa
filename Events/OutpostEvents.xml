@@ -1814,6 +1814,48 @@
     /////////////////// BANDIT EVENTS ////////////////
     /////////////////// BANDIT EVENTS //////////////// -->
     
+    
+    
+    <!-- WIP give extra reputation for purchasing items from pirates, probably not the best way to do it, I'd like this to repeat for every purchase but CheckPurchasedItemsAction "sticks" -->
+    <!-- <ScriptedEvent identifier="buyingfrompirates">
+      <TagAction criteria="player" tag="player" />
+      <TagAction criteria="humanprefabidentifier:merchantoutpost" tag="piratemerchant" ContinueIfNoTargetsFound="true" />
+      <TagAction criteria="humanprefabidentifier:merchantmedical" tag="piratemerchant" ContinueIfNoTargetsFound="true" />
+      <TagAction criteria="humanprefabidentifier:merchantarmory" tag="piratemerchant" ContinueIfNoTargetsFound="true" />
+      <Label name="checkboughtitem" />
+      <CheckPurchasedItemsAction itemtag="weapon" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <CheckPurchasedItemsAction itemtag="ammobox" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <CheckPurchasedItemsAction itemtag="handheldammo" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <CheckPurchasedItemsAction itemtag="medical" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <CheckPurchasedItemsAction itemtag="chem" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <WaitAction time="0.5" />
+      <GoTo name="checkboughtitem" />
+      <Label name="purchaseditem" />
+      <ReputationAction increase="2" identifier="bandits" targettype="Faction" />
+      <TriggerAction target1tag="piratemerchant" target2tag="player" applytotarget1="boughtmerchant" radius="300" waitforinteraction="false" />
+      <ForceSayAction message="Pleasure doin' business with ya!" SayInRadio="false" TargetTag="boughtmerchant" />
+    </ScriptedEvent> -->
+    
     <!-- "Pirate toll" 
     When entering a pirate outpost, you have to pay a toll to get in. There are multiple options:
     -Paying the toll gives access for a high cost.
