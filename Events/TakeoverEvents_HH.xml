@@ -427,7 +427,7 @@
                                 <TagAction criteria="humanprefabidentifier:securitynpcdescendants_noloot" submarinetype="Outpost" team="FriendlyNPC" tag="dessecnpc" ContinueIfNoTargetsFound="true" />
                                 <TagAction criteria="jobidentifier:cosoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
                                 <TagAction criteria="jobidentifier:sepsoldier" tag="attackers" ContinueIfNoTargetsFound="true" />
-                                <Label name="cocheckforinitiated" />
+                                <Label name="descheckforinitiated" />
                                 <!-- check if a player has performed a criminal act | caused by fleeing arrest or shooting someone (sadly also caused by defending yourself from NPCs triggered to attack you from other events) -->
                                 <CheckConditionalAction targettag="player">
                                   <Conditional IsCriminal="true" />
@@ -559,7 +559,6 @@
                                 <!-- continue and trigger takeover state -->
                               </Success>
                             </CheckAfflictionAction>
-                            <Label name="chucheckforcomplete" />
                             <!-- turn the entire outpost hostile -->
                             <ReputationAction targettype="Faction" identifier="huskcult" increase="-200" />
                             <NPCChangeTeamAction npctag="chunpc" teamtag="Team2" />
