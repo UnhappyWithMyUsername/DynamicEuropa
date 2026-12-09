@@ -1,0 +1,260 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Randomevents>
+  <Override>
+
+    <!-- ****************************************************************************************************************************************************** -->
+    <!-- DLC EVENT SET OVERRIDES | OVERRIDEN TO ADJUST VALID TRIGGER LOCATIONS | WIP -->
+    <!-- ****************************************************************************************************************************************************** -->
+    
+    <EventSet identifier="dlcoutpostevents" leveltype="outpost" locationtype="outpost,settlement,colony,city,camp,base,military,blockade,survey,mine,study,research,clinic,hospital,hydroponics,factory,shipyard,huskchurch,sinkingcircus,PirateOutpost,construction,playeroutpost,descendantoutpost" allowatstart="true" minleveldifficulty="0" maxleveldifficulty="80" chooserandom="false" ignorecooldown="true" additive="true" selectalways="true">
+      <EventSet identifier="outpostevents.dlc.takeovers" leveltype="outpost" campaign="true" additive="true" selectalways="true">
+        <ScriptedEvent identifier="automatictakeover" probability="1" />
+      </EventSet>
+      <!-- ACQUIRING OUTPOST | Adjustment: restricted to DE habitation type outposts -->
+      <EventSet identifier="outpostevents.dlc.outpostacquisition" locationtype="outpost,settlement,colony,city" minleveldifficulty="2" maxleveldifficulty="50" allowatstart="true" chooserandom="true" onceperoutpost="true">
+        <ScriptedEvent identifier="bamboozled1" />
+        <ScriptedEvent identifier="tormentedbycrawlers1" />
+      </EventSet>
+
+      <!-- GENERIC MISSION EVENTS | Adjustment: added DE locations -->
+      <EventSet identifier="outpostevents.dlc.missionevents" locationtype="outpost,settlement,colony,city,camp,base,military,blockade,mine,study,research,clinic,hospital,hydroponics,factory,shipyard,huskchurch" minleveldifficulty="0" maxleveldifficulty="100" allowatstart="true" chooserandom="true" onceperoutpost="true">
+        <ScriptedEvent identifier="missionevent_clownpartyboat" probability="0.05"  />
+      </EventSet>
+      
+      <!-- DESCENDANT MISSION EVENTS -->
+      <EventSet identifier="outpostevents.dlc.missionevents" locationtype="descendantoutpost" minleveldifficulty="0" maxleveldifficulty="100" allowatstart="true" chooserandom="true" onceperoutpost="true">
+        <ScriptedEvent identifier="missionevent_abandonedoutpostcyborgs" probability="0.1"  />
+        <ScriptedEvent identifier="missionevent_beaconstationcyborgs" probability="0.1"  />
+      </EventSet>
+
+      <!-- RANDOM EVENTS -->
+      <EventSet identifier="outpostevents.dlc.randomevents.descendant" locationtype="descendantoutpost" minleveldifficulty="0" maxleveldifficulty="100" allowatstart="true" chooserandom="true" onceperoutpost="true">
+        <ScriptedEvent identifier="bolt3000race" probability="0.07"  />
+      </EventSet>
+      <!-- Adjustment: added DE locations and reduced probability -->
+      <EventSet identifier="outpostevents.dlc.randomevents.generic" locationtype="outpost,settlement,colony,city,camp,base,military,study,research,clinic,hospital,hydroponics,factory,shipyard,PirateOutpost" minleveldifficulty="0" maxleveldifficulty="100" allowatstart="true" chooserandom="true" onceperoutpost="true">
+        <ScriptedEvent identifier="shadycyberneticsdeal" probability="0.04"  />
+      </EventSet>
+      
+
+      <!-- MISSION EVENTS FOR PLAYEROUTPOSTS AND DESCENDANT OUTPOSTS -->
+      <EventSet identifier="missionevents.generic.coldcaverns" locationtype="descendantoutpost,playeroutpost" minleveldifficulty="0" maxleveldifficulty="15" allowatstart="true" chooserandom="false" exhaustible="true">
+        <EventSet identifier="missionevents.generic.coldcaverns" chooserandom="true" setcount="2" allowatstart="true">
+          <EventSet identifier="missionevents.generic.coldcaverns.cargo" chooserandom="true" commonness="100" allowatstart="true">
+            <ScriptedEvent identifier="missionevent_cargoany" commonness="50" />
+          </EventSet>
+          <EventSet identifier="missionevents.generic.coldcaverns.monster" chooserandom="true" commonness="100" allowatstart="true">
+            <ScriptedEvent identifier="missionevent_killswarm_set1" commonness="20" />
+            <ScriptedEvent identifier="missionevent_killmonster_set1" commonness="40" />
+            <ScriptedEvent identifier="missionevent_killmonster_set2" commonness="40" />
+          </EventSet>
+          <EventSet identifier="missionevents.generic.coldcaverns.mining" chooserandom="true" commonness="100" allowatstart="true">
+            <ScriptedEvent identifier="missionevent_collectminerals_set1" commonness="75" />
+            <ScriptedEvent identifier="missionevent_collectminerals_set2" commonness="25" />
+          </EventSet>
+        </EventSet>
+      </EventSet>
+
+      <EventSet identifier="missionevents.generic.europanridge" locationtype="descendantoutpost,playeroutpost" minleveldifficulty="25" maxleveldifficulty="35" allowatstart="true" chooserandom="true" setcount="3" exhaustible="true">
+        <EventSet identifier="missionevents.descendantoutpost.europanridge.cargo" chooserandom="true" commonness="200" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_cargoany" commonness="20" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.europanridge.swarm" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_killswarm_set1" commonness="25" />
+          <ScriptedEvent identifier="missionevent_killswarm_set2" commonness="50" />
+          <ScriptedEvent identifier="missionevent_killswarm_set3" commonness="25" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.europanridge.monster" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_killmonster_set2" commonness="25" />
+          <ScriptedEvent identifier="missionevent_killmonster_set3" commonness="75" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.europanridge.salvage" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_salvagewreck" />
+          <ScriptedEvent identifier="missionevent_salvagewreckcargo" />
+          <ScriptedEvent identifier="missionevent_salvagewreckartifact" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.europanridge.nest" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_crawlernest" commonness="50" />
+          <ScriptedEvent identifier="missionevent_mudraptornest" commonness="25" />
+          <ScriptedEvent identifier="missionevent_tigerthreshernest" commonness="25" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.europanridge.mining" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_collectminerals_set1" commonness="25" />
+          <ScriptedEvent identifier="missionevent_collectminerals_set2" commonness="50" />
+          <ScriptedEvent identifier="missionevent_collectminerals_set3" commonness="25" />
+        </EventSet>
+      </EventSet>
+
+      <EventSet identifier="missionevents.generic.theaphoticplateau" locationtype="descendantoutpost,playeroutpost" minleveldifficulty="35" maxleveldifficulty="50" allowatstart="true" chooserandom="true" setcount="3" exhaustible="true">
+        <EventSet identifier="missionevents.descendantoutpost.theaphoticplateau.cargo" chooserandom="true" commonness="200" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_cargoany" commonness="10" />
+          <ScriptedEvent identifier="missionevent_cargo_difficult" commonness="20" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.theaphoticplateau.swarm" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_killswarm_set2" commonness="50" />
+          <ScriptedEvent identifier="missionevent_killswarm_set3" commonness="50" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.theaphoticplateau.monster" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_killmonster_set3" commonness="50" />
+          <ScriptedEvent identifier="missionevent_killmonster_set4" commonness="50" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.theaphoticplateau.salvage" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_salvageartifact" commonness="50" />
+          <ScriptedEvent identifier="missionevent_salvagewreck" commonness="15" />
+          <ScriptedEvent identifier="missionevent_salvagewreckcargo" commonness="15" />
+          <ScriptedEvent identifier="missionevent_salvagewreckartifact" commonness="15" />
+          <ScriptedEvent identifier="missionevent_wreckthalamus" commonness="15" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.theaphoticplateau.nest" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_crawlernest_hard" commonness="33" />
+          <ScriptedEvent identifier="missionevent_mudraptornest" commmonness="33"/>
+          <ScriptedEvent identifier="missionevent_tigerthreshernest" commonness="33" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.theaphoticplateau.mining" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_collectminerals_set3" commonness="50" />
+          <ScriptedEvent identifier="missionevent_collectminerals_set4" commonness="50" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.theaphoticplateau.ruin" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_scanruin" commonness="50" />
+          <ScriptedEvent identifier="missionevent_lostinruins" commonness="50" />
+        </EventSet>
+      </EventSet>
+
+      <EventSet identifier="missionevents.generic.greatsea" locationtype="descendantoutpost,playeroutpost" minleveldifficulty="50" maxleveldifficulty="65" allowatstart="true" chooserandom="true" setcount="3" exhaustible="true">
+        <EventSet identifier="missionevents.generic.greatsea.cargo" chooserandom="true" commonness="200" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_cargoany" commonness="5" />
+          <ScriptedEvent identifier="missionevent_cargo_difficult" commonness="25" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.greatsea.swarm" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_killswarm_set3" commonness="50" />
+          <ScriptedEvent identifier="missionevent_killswarm_set4" commonness="50" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.greatsea.monster" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_killmonster_set3" commonness="75" />
+          <ScriptedEvent identifier="missionevent_killmonster_set4" commonness="25" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.greatsea.salvage" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_salvageartifact" commonness="40" />
+          <ScriptedEvent identifier="missionevent_salvageartifactabyss" commonness="20" />
+          <ScriptedEvent identifier="missionevent_salvagewreck" commonness="15" />
+          <ScriptedEvent identifier="missionevent_salvagewreckcargo" commonness="15" />
+          <ScriptedEvent identifier="missionevent_salvagewreckartifact" commonness="15" />
+          <ScriptedEvent identifier="missionevent_wreckthalamus" commonness="15" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.greatsea.nest" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_crawlernest_hard" commonness="33" />
+          <ScriptedEvent identifier="missionevent_mudraptornest_hard" commmonness="33"/>
+          <ScriptedEvent identifier="missionevent_tigerthreshernest_hard" commonness="33" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.greatsea.mining" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_collectminerals_set2" commonness="25" />
+          <ScriptedEvent identifier="missionevent_collectminerals_set3" commonness="50" />
+          <ScriptedEvent identifier="missionevent_collectminerals_set4" commonness="25" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.greatsea.ruin" chooserandom="true" commonness="200" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_scanruin" commonness="66" />
+          <ScriptedEvent identifier="missionevent_clearruin" commonness="66" />
+          <ScriptedEvent identifier="missionevent_lostinruins" commonness="66" />
+        </EventSet>
+      </EventSet>
+
+      <EventSet identifier="missionevents.generic.wastes" locationtype="descendantoutpost,playeroutpost" minleveldifficulty="65" maxleveldifficulty="100" allowatstart="true" chooserandom="true" setcount="3" exhaustible="true">
+        <EventSet identifier="missionevents.generic.wastes.cargo" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_cargo_difficult" commonness="30" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.wastes.swarm" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_killswarm_set3" commonness="15" />
+          <ScriptedEvent identifier="missionevent_killswarm_set4" commonness="65" />
+          <ScriptedEvent identifier="missionevent_killswarm_set5" commonness="20" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.wastes.monster" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_killmonster_set3" commonness="25" />
+          <ScriptedEvent identifier="missionevent_killmonster_set4" commonness="75" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.wastes.salvage" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_salvageartifact" commonness="40" />
+          <ScriptedEvent identifier="missionevent_salvageartifactabyss" commonness="20" />
+          <ScriptedEvent identifier="missionevent_salvagewreck" commonness="15" />
+          <ScriptedEvent identifier="missionevent_salvagewreckcargo" commonness="15" />
+          <ScriptedEvent identifier="missionevent_salvagewreckartifact" commonness="15" />
+          <ScriptedEvent identifier="missionevent_wreckthalamus" commonness="15" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.wastes.nest" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_crawlernest_hard" commonness="20" />
+          <ScriptedEvent identifier="missionevent_mudraptornest_hard" commmonness="40"/>
+          <ScriptedEvent identifier="missionevent_tigerthreshernest_hard" commonness="40" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.wastes.mining" chooserandom="true" commonness="100" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_collectminerals_set3" commonness="25" />
+          <ScriptedEvent identifier="missionevent_collectminerals_set4" commonness="75" />
+        </EventSet>
+        <EventSet identifier="missionevents.generic.wastes.general.ruin" chooserandom="true" commonness="200" allowatstart="true">
+          <ScriptedEvent identifier="missionevent_scanruin" commonness="50" />
+          <ScriptedEvent identifier="missionevent_clearruin2" commonness="100" />
+          <ScriptedEvent identifier="missionevent_lostinruins" commonness="50" />
+        </EventSet>
+      </EventSet>
+
+      <!-- MAIN STORY EVENTS | Adjustment: added DE locations -->
+      <!-- always try to trigger the lost network event (triggers the mission in an adjacent level if not yet completed) -->
+      <EventSet identifier="lostnetwork1_salvagelogbook" locationtype="outpost,settlement,colony,city,camp,base,military,blockade,survey,mine,study,research,clinic,hospital,hydroponics,factory,shipyard,huskchurch,sinkingcircus,PirateOutpost,construction,playeroutpost" minleveldifficulty="7.5" maxleveldifficulty="100" allowatstart="true" chooserandom="false" onceperoutpost="false">
+        <ScriptedEvent identifier="lostnetwork1_salvagelogbook" />
+      </EventSet>
+      <!-- always try to trigger the descendants event after the requirements have been met -->
+      <EventSet identifier="outpostevents.dlc.descendants_early" locationtype="outpost,settlement,colony,city,camp,base,military,blockade,survey,mine,study,research,clinic,hospital,hydroponics,factory,shipyard,huskchurch,sinkingcircus,PirateOutpost,construction" minleveldifficulty="0" maxleveldifficulty="34">
+        <ScriptedEvent identifier="descendantsevent_coalitionoutpost_early" faction="coalition" />
+        <ScriptedEvent identifier="descendantsevent_separatistsoutpost_early" faction="separatists" />
+      </EventSet>
+      <EventSet identifier="outpostevents.dlc.descendants" locationtype="outpost,settlement,colony,city,camp,base,military,blockade,survey,mine,study,research,clinic,hospital,hydroponics,factory,shipyard,huskchurch,sinkingcircus,PirateOutpost,construction" minleveldifficulty="35" maxleveldifficulty="100">
+        <ScriptedEvent identifier="descendantsevent_coalitionoutpost" faction="coalition" />
+        <ScriptedEvent identifier="descendantsevent_separatistsoutpost" faction="separatists" />
+      </EventSet>
+
+      <!-- always try to trigger after the requirements have been met -->
+      <EventSet identifier="outpostevents.dlc.descendantoutpostevents" locationtype="descendantoutpost" minleveldifficulty="7.5" maxleveldifficulty="100" onceperoutpost="false">
+        <ScriptedEvent identifier="dreamslostevent" />
+        <ScriptedEvent identifier="falseflagevent" />
+      </EventSet>
+
+      <!-- EVENTS THAT ONLY OCCUR IN PLAYER-OWNED OUTPOSTS -->
+      
+      <!-- Resource exchange events -->
+      <!-- TODO: Adjust commonness and probability and potentially the other settings as well when there are more resource exchange events added. 
+          Events that can trigger when outpost is in dire need of some resource (such as food) should more likely to trigger when relevant. -->
+      <!-- Generic -->
+      <EventSet identifier="outpostevents.dlc.playerownedoutpost.resourceexchange.generic" locationtype="playeroutpost" allowatstart="true" chooserandom="true">
+        <ScriptedEvent identifier="resourceexchange_foodforfuel" commonness="150" probability="0.2" />
+        <ScriptedEvent identifier="resourceexchange_weaponsforfood" commonness="150" probability="0.3" />
+      </EventSet>
+      <!-- Coalition -->
+      <EventSet identifier="outpostevents.dlc.playerownedoutpost.resourceexchange.coalition" locationtype="playeroutpost" allowatstart="true" chooserandom="true">
+        <ScriptedEvent identifier="resourceexchange_coalition_genericforweapons" commonness="150" probability="0.2" />
+      </EventSet>
+      <!-- Separatists -->
+      <EventSet identifier="outpostevents.dlc.playerownedoutpost.resourceexchange.separatists" locationtype="playeroutpost" allowatstart="true" chooserandom="true">
+        <ScriptedEvent identifier="resourceexchange_separatists_genericforweapons" commonness="150" probability="0.2" />
+      </EventSet>
+
+      <!-- outpost_introduction is triggered by acquisition events, but this serves as a fallback option in case it was not completed (for example: one player trying to do the event, another triggering a leave in MP) -->
+      <EventSet identifier="outpostevents.dlc.playerownedoutpost.introduction" locationtype="playeroutpost" chooserandom="false" additive="true">
+        <ScriptedEvent identifier="outpost_introduction" commonness="100" />
+        <ScriptedEvent identifier="outpost_firstreturn" commonness="100" />
+      </EventSet>
+      <!-- Events for dwellers' personal matters -->
+      <EventSet identifier="outpostevents.dlc.playerownedoutpost.dwellerpersonalmatters" locationtype="playeroutpost" chooserandom="true" onceperoutpost="true">
+        <ScriptedEvent identifier="dwellerevent_deeplyindebt" commonness="150" probability="0.2" />
+        <ScriptedEvent identifier="dwellerevent_familyties" commonness="150" probability="0.2" />
+      </EventSet>
+      <!-- Continuation events that always trigger when you revisit certain player-owned outpost -->
+      <EventSet identifier="outpostevents.dlc.playerownedoutpost.dwellerpersonalmatters.continuationevents" locationtype="playeroutpost" chooserandom="false">
+        <ScriptedEvent identifier="dwellerevent_deeplyindebt_continuation" commonness="100" />
+      </EventSet>
+      <!-- Continuation events that trigger in any other locationtype but player-owned outpost | Adjustment: added DE locations -->
+      <EventSet identifier="outpostevents.dlc.playerownedoutpost.dwellerpersonalmatters.continuationevents2" locationtype="outpost,settlement,colony,city,camp,base,military,blockade,study,research,clinic,hospital,hydroponics,factory,shipyard,PirateOutpost,construction,descendantoutpost" chooserandom="false" onceperoutpost="false">
+        <ScriptedEvent identifier="dwellerevent_deeplyindebt_loansharksattack" commonness="100" probability="0.35" />
+      </EventSet>
+
+    </EventSet>
+
+  </Override>
+</Randomevents>

@@ -1309,7 +1309,7 @@
           </CheckMoneyAction>
         </Option>
         <Option text="EventText.hostagesituation.intimidate">
-          <CheckReputationAction targettype="faction" identifier="bandits" condition="gte 15">
+          <CheckReputationAction targettype="faction" identifier="bandits" condition="gte 25">
             <Success>                
               <ConversationAction targettag="negociator" text="EventText.hostagesituation.infamous" endeventifinterrupted="True" eventsprite="banditcaptain">
                 <Option text="EventText.hostagesituation.badforbusiness">
@@ -1351,7 +1351,7 @@
                         <CheckMoneyAction Amount="5000">
                           <Success>
                             <MoneyAction amount="-5000" />
-                            <ReputationAction increase="5" identifier="bandits" targettype="Faction" />
+                            <ReputationAction increase="10" identifier="bandits" targettype="Faction" />
                             <ConversationAction targettag="negociator" text="EventText.hostagesituation.telltheguys" endeventifinterrupted="True" eventsprite="banditcaptain" />
                             <Goto name="end" />
                           </Success>
@@ -2716,7 +2716,7 @@
         <CheckConditionalAction targettag="ransomtarget" InBeaconStation="true" IsDead="False">
           <Success>               
             <MoneyAction amount="2000" />
-            <ReputationAction increase="2" identifier="bandits" targettype="Faction" />
+            <ReputationAction increase="10" identifier="bandits" targettype="Faction" />
           </Success>
           <Failure>
             <NPCChangeTeamAction npctag="ransomtarget" teamtag="Team1" addtocrew="true" />

@@ -1,0 +1,1784 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<Override>
+<Resources>
+
+<!-- TODO: make some locations not generate resources (example: mine shouldnt produce military goods), currently impossible? -->
+<!-- TODO: solve the bunk problem, minamount seems to do jack shit -->
+
+
+<!-- triggerevent testoutpostownership -->
+
+<!-- 
+locationtypes:
+
+construction (this one should have very few resources)
+outpost
+settlement
+colony
+city
+camp
+base
+military
+blockade
+survey (this one should be empty)
+mine
+study
+research
+clinic
+hospital
+hydroponics
+factory
+shipyard
+huskchurch
+sinkingcircus
+pirateoutpost
+
+
+ -->
+
+
+
+
+
+  <!-- 
+    Wealth can transfer to ingame actions:
+    - spending money/wealth on getting a shipment of goods short on supply
+    - spending money/wealth on spreading influence of the faction, attacking opposing faction's outposts
+    - gaining money/wealth by selling excesses / produced goods
+    High wealth should lead to less productivity (wealth slows down, people are doing well for themselves and see less need to work hard)
+    Less productivity = less wealth generation, so wealth shouldn't just go up infinitely at a steady pace.
+    Most of these missions subtract from the base population (=crew). The crew 'magically' teleports back when their mission is done, but losing a submarine does mean losing population.
+    -->
+  <VariableResource identifier="wealthgeneration" hidden="true">
+    <Setter>
+      <Set resource="currentpopulation"/>
+      <Subtract constant="10"/>
+      <Divide constant="4"/>
+      <Max constant="1"/>
+    </Setter>
+  </VariableResource>
+  <SimpleResource identifier="wealth" defaultamount="5,15" amounttexts="0:wealthamount.tiny,10:wealthamount.low,20:wealthamount.average,50:wealthamount.high,100:wealthamount.veryhigh" 
+                  ShowInResourcesUI="true" MenuOrder="2">
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="384,384,64,64" tile="false" maintainaspectratio="true"/>
+    <Override locationtype="buddingoutpost" hidden="true" />
+    <Override locationtype="abandoned" hidden="true" />
+    <Override locationtype="construction" hidden="true" />
+    <Override locationtype="survey" hidden="true" />
+    <!-- force special locations to always have high wealth (can be rationalized as them being supported by the faction) -->
+    <Override locationtype="uusi-turcu" minamount="40" />
+    <Override locationtype="newiapetus" minamount="50" />
+    <!-- Generate some wealth passively over time to avoid global bankrupcy, with wealth favoring high-population places-->
+    <Generation LogTextTag="economylog.passivewealthgeneration" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="wealth" condition="lt 100"/>
+      <Conditional resource="basepopulation" condition="gt 0"/>
+      <Add resource="wealthgeneration"/>
+    </Generation>
+    <!-- Corruption: natural wealth decay that increases as wealth grows, to keep wealth from maxing out too easily.
+         NOTE: Deliberately ordered from low to high so they don't get repeatedly re-applied in the same tick but stop after the first match. -->
+    <Generation LogTextTag="economylog.corruption">
+      <Conditional resource="wealth" condition="gte 10"/>
+      <Conditional resource="wealth" condition="lt 20"/>
+      <Subtract constant="0.1"/>
+    </Generation>
+    <Generation LogTextTag="economylog.corruption">
+      <Conditional resource="wealth" condition="gte 20"/>
+      <Conditional resource="wealth" condition="lt 50"/>
+      <Subtract constant="1"/>
+    </Generation>
+    <Generation LogTextTag="economylog.corruption">
+      <Conditional resource="wealth" condition="gte 50"/>
+      <Conditional resource="wealth" condition="lt 100"/>
+      <Subtract constant="5"/>
+    </Generation>
+    <Generation LogTextTag="economylog.corruption">
+      <Conditional resource="wealth" condition="gte 100"/>
+      <Subtract constant="20"/>
+    </Generation>
+    
+    <!-- Sell excess resources to nearby outposts to gain wealth. Aside from food (which is valued less), it takes 10 from the resource to increase wealth by 5 (per workshift).-->
+    <Generation LogTextTag="economylog.foodtowealth" TakeFromOtherResource="food" TakeFromOtherResourceRatio="5">
+      <Conditional resource="food" condition="gt 100"/>
+      <Add constant="2"/>
+    </Generation>
+    <Generation LogTextTag="economylog.creatureproductstowealth" TakeFromOtherResource="creatureproducts" TakeFromOtherResourceRatio="2">
+      <Conditional resource="creatureproducts" condition="gt 100"/>
+      <Add constant="5"/>
+    </Generation>
+    <Generation LogTextTag="economylog.goods_miningtowealth" TakeFromOtherResource="goods_mining" TakeFromOtherResourceRatio="2">
+      <Conditional resource="goods_mining" condition="gt 100"/>
+      <Add constant="5"/>
+    </Generation>
+    <Generation LogTextTag="economylog.goods_essentialstowealth" TakeFromOtherResource="goods_essentials" TakeFromOtherResourceRatio="2">
+      <Conditional resource="goods_essentials" condition="gt 100"/>
+      <Add constant="5"/>
+    </Generation>
+    <Generation LogTextTag="economylog.goods_researchtowealth" TakeFromOtherResource="goods_research" TakeFromOtherResourceRatio="2">
+      <Conditional resource="goods_research" condition="gt 100"/>
+      <Add constant="5"/>
+    </Generation>
+    
+    <MissionTrigger missiontag="[faction]cavesalvage" probability="0.1" AllowedFactions="Coalition,Separatists" MaxDistanceFromDestinationOutpost="1" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="basepopulation" condition="gte 12"/>
+      <Conditional resource="goods_essentials" condition="gt 15"/>
+      <Conditional resource="goods_mining" condition="lte 40"/><!-- Outposts don't really seek more cave salvage if they have plenty of ores-->
+      <Conditional resource="wealth" condition="gt 15" />
+      <Generation resource="wealth" LogTextTag="economylog.mission.wealth_missionsalvage">
+        <Subtract constant="10"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="2"/>
+      </Generation>
+      <Generation resource="goods_essentials" LogTextTag="economylog.mission.goodsessentials_missionsalvage">
+        <Subtract constant="10"/>
+      </Generation>
+    </MissionTrigger>
+    <MissionTrigger missiontag="[faction]wrecksalvage" probability="0.1" AllowedFactions="Coalition,Separatists" MaxDistanceFromDestinationOutpost="1" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="basepopulation" condition="gte 12"/>
+      <Conditional resource="goods_essentials" condition="gt 5"/>
+      <Conditional resource="goods_essentials" condition="lte 50"/><!-- Outposts don't really need more salvage if they have all the essentials-->
+      <Conditional resource="wealth" condition="gt 15" />
+      <Generation resource="wealth" LogTextTag="economylog.mission.wealth_missionsalvage">
+        <Subtract constant="10"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="2"/>
+      </Generation>
+      <Generation resource="goods_essentials" LogTextTag="economylog.mission.goodsessentials_missionsalvage">
+        <Subtract constant="5"/>
+      </Generation>
+    </MissionTrigger>
+  </SimpleResource>
+  
+  <ResearchPointResource identifier="researchpoints" hidden="true">
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="320,384,64,64" tile="false" maintainaspectratio="true" origin="0.5,0.5"/>
+  </ResearchPointResource>
+    
+  <!-- Negative feedback loop: The more wealth an outpost has, the more 'lazy' inhabitants get (less incentive to work). Should prevent wealth scaling too much, while also allowing outposts to bounce back if they're not doing well. -->
+  <VariableResource identifier="productionmodifier" hidden="true">
+    <Setter>
+      <Set constant="12000"/><!-- 1.2 at 0 wealth, 1.0 at 2,000 wealth, downhill from there up to a minimum of 0.1 production rate at 11,000 wealth or more. -->
+      <Subtract resource="wealth"/>
+      <Divide constant="10000"/>
+      <Max constant="0.1"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="food" condition="lt 1"/>
+      <Min constant="0.2"/><!-- Don't exceed 20% production rate if there's no food -->
+    </Setter>
+  </VariableResource>
+
+  <!-- Amount of resources generated, based on the currentpopulation and productionmodifier -->
+  <VariableResource identifier="productionquantity" hidden="true">
+    <Setter>
+      <Set resource="currentpopulation"/>
+      <Multiply resource="productionmodifier"/>
+      <Divide constant="3"/>
+    </Setter>
+    <Setter>
+      <Conditional HasResourceStatusIndicator="starvation" />
+      <Multiply constant="0.1"/>
+    </Setter>
+    <Setter>
+      <Conditional HasResourceStatusIndicator="onstrike" />
+      <Set constant="0"/>
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="consumptionquantity" hidden="true">
+    <Setter>
+      <Set resource="currentpopulation"/>
+      <Divide constant="3"/>
+    </Setter>
+  </VariableResource>
+  <!-- 
+  ########################################
+    POPULATION 
+  ########################################
+  -->
+  <!-- Current population is calculated based on the base population and the amount of NPCs killed recently. -->
+  <LinkedResource identifier="currentpopulation" source="OutpostData::CurrentPopulation" readonly="true" simulatedvalue="12" amounttexts="0:populationcount.none,1:populationcount.tiny,5:populationcount.low,8:populationcount.average,15:populationcount.high,24:populationcount.veryhigh" softmaxvalueintooltip="bunks">
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="64,384,64,64" tile="false" maintainaspectratio="true"/>
+    <Override locationtype="buddingoutpost" hidden="true" simulatedvalue="3" />
+    <Override locationtype="abandoned" hidden="true" />
+    <Override locationtype="survey" hidden="true" />
+    <Override locationtype="city" simulatedvalue="18" />
+    <Override locationtype="uusi-turcu" simulatedvalue="18" />
+    <Override locationtype="newiapetus" simulatedvalue="24" />
+  </LinkedResource>
+
+  <LinkedResource identifier="initialpopulation" source="OutpostData::InitialPopulation" Hidden="true" simulatedvalue="12">
+    <Override locationtype="buddingoutpost" simulatedvalue="3" />
+    <Override locationtype="city" simulatedvalue="18" />
+    <Override locationtype="uusi-turcu" simulatedvalue="18" />
+    <Override locationtype="newiapetus" simulatedvalue="24" />
+  </LinkedResource>
+  
+  <!-- Base population is a hidden resource, intended essentially as a workaround to how population in NPC outposts works in the vanilla game.
+        The NPC outposts have some amount of NPCs that normally spawn, which can then be temporarily reduced if the NPCs are killed during the round. This represents that "normal amount of NPCs",
+        while CurrentPopulation is the amount taking the killed NPCs into account. In player outposts, the currentpopulation and basepopulation have the same value since they track each NPC individually. -->
+  <LinkedResource identifier="basepopulation" source="OutpostData::BasePopulation" Hidden="true" simulatedvalue="12" maxamount="50" LogAsResource="currentpopulation" ShowInResourcesUIAs="currentpopulation">
+    <Override locationtype="buddingoutpost" simulatedvalue="3" />
+    <Override locationtype="city" simulatedvalue="18" />
+    <Override locationtype="uusi-turcu" simulatedvalue="18" minamount="9" />
+    <Override locationtype="newiapetus" simulatedvalue="24" minamount="12" />
+    <!-- population starts decreasing when out of food, 50% chance of losing one inhabitant every other world step -->
+    <Generation interval="2" probability="0.5" LogTextTag="economylog.populationnofood">
+      <Conditional HasResourceStatusIndicator="starvation" />
+      <Conditional resource="basepopulation" condition="gt 0"/>
+      <Subtract constant="1"/>
+    </Generation>
+    <!-- 20% chance of a population increasing if there's surplus food (3x curr pop) and spare bunks. Disabled on playeroutpost, we'd handle this with events instead -->
+    <Generation probability="0.2" LogTextTag="economylog.populationgrowthfoodsurplus" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="basepopulation" condition="gt 0"/>
+      <Conditional resource="food" condition="gt surplusfoodthreshold"/>
+      <Conditional resource="bunks" condition="gt currentpopulation"/>
+      <Conditional resource="happiness" condition="gt 20"/>
+      <Add constant="1"/>
+    </Generation>
+    <!-- 50% chance of a population decreasing if there's overcrowdedness (=less bunks that there's people). Disabled on playeroutpost, we apply happiness penalties instead -->
+    <Generation probability="0.5" LogTextTag="economylog.populationmigrationovercrowded" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="basepopulation" condition="gt 0"/>
+      <Conditional HasResourceStatusIndicator="overcrowded" />
+      <Subtract constant="1"/>
+    </Generation>
+    <!-- population starts decreasing when out of oxygen, 50% chance of losing one inhabitant every other world step -->
+    <Generation interval="2" probability="0.5" LogTextTag="economylog.populationnooxygen">
+      <Conditional HasResourceStatusIndicator="outofoxygen" />
+      <Conditional resource="basepopulation" condition="gt 0"/>
+      <Subtract constant="1"/>
+    </Generation>
+    <!-- population starts decreasing when there's no essentials, due to injuries, accidents etc. 30% chance of losing one inhabitant every other world step -->
+    <Generation interval="2" probability="0.5" LogTextTag="economylog.populationnoessentials">
+      <Conditional resource="goods_essentials" condition="lt 2"/>
+      <Conditional resource="basepopulation" condition="gt 0"/>
+      <Subtract constant="1"/>
+    </Generation>
+    <!-- occasional outpost defense can kill dwellers if there's low security -->
+    <Generation probability="0.1" LogTextTag="economylog.populationkilledinattack" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gte 2"/>
+      <Conditional HasResourceStatusIndicator="turretsinoperative" />
+      <Conditional HasResourceStatusIndicator="lackofammunitionorweapons" />
+      <Subtract constant="3"/>
+    </Generation>
+    <Generation probability="0.05" LogTextTag="economylog.populationkilledinattack_cqc" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gte 2"/>
+      <Conditional HasResourceStatusIndicator="turretsinoperative" />
+      <Conditional HasResourceStatusIndicator="! lackofammunitionorweapons" />
+      <Subtract constant="1"/>
+    </Generation>
+
+    <!-- Replenish population: send personnel to adjacent outposts if there's not enough (but still some) population. -->
+    <MissionTrigger missiontag="[faction]transportpersonnel" RequireSameFactionDestinationOutpost="true" probability="0.75" AllowedFactions="Coalition,Separatists" MaxDistanceFromDestinationOutpost="3" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gte 12"/>
+      <Conditional resource="currentpopulation" CompareFromDestinationOutpost="true" condition="gte 3"/>
+      <Conditional resource="currentpopulation" CompareFromDestinationOutpost="true" condition="lt 7"/>
+      <Conditional resource="wealth" CompareFromDestinationOutpost="true" condition="gt 10"/>
+      <!-- make the destination pay (in wealth) -->
+      <!-- giving the wealth to this outpost is handled when the mission completes -->  
+      <Generation resource="wealth" target="destination" LogTextTag="economylog.mission.wealth_missiontransportpersonnel">
+        <Subtract constant="10"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.population_missiontransportpersonnel">
+        <Subtract constant="4"/>
+      </Generation>
+    </MissionTrigger>
+    <!-- not really directly tied to the population, but there's not really a clear place to put this -->
+    <!-- trigger a monster attack if there's some amount of population, and the player is entering their own outpost. Note: only one attack mission should be allowed to be active at a time -->
+    <!-- no attacks for a while after clearing a nest, and nest attacks (see nestdanger) replace these once a nest has been left uncleared for long enough -->
+    <MissionTrigger missiontag="defendplayeroutpost_6pop" RequireDestinationPlayerOutpost="true" probability="0.025" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <Conditional resource="currentpopulation" condition="gt 6"/>
+      <Conditional resource="currentpopulation" condition="lte 9"/>
+      <Conditional resource="nestmissioncooldown" condition="lte 0"/>
+      <Conditional resource="nestdanger" condition="lt 3"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="defendplayeroutpost_9pop" RequireDestinationPlayerOutpost="true" probability="0.025" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <Conditional resource="currentpopulation" condition="gt 9"/>
+      <Conditional resource="currentpopulation" condition="lte 12"/>
+      <Conditional resource="nestmissioncooldown" condition="lte 0"/>
+      <Conditional resource="nestdanger" condition="lt 3"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="defendplayeroutpost_12pop" RequireDestinationPlayerOutpost="true" probability="0.025" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <Conditional resource="currentpopulation" condition="gt 12"/>
+      <Conditional resource="currentpopulation" condition="lte 15"/>
+      <Conditional resource="nestmissioncooldown" condition="lte 0"/>
+      <Conditional resource="nestdanger" condition="lt 3"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="defendplayeroutpost_15pop" RequireDestinationPlayerOutpost="true" probability="0.025" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <Conditional resource="currentpopulation" condition="gt 15"/>
+      <Conditional resource="nestmissioncooldown" condition="lte 0"/>
+      <Conditional resource="nestdanger" condition="lt 3"/>
+    </MissionTrigger>
+    <!-- not really directly tied to the population either, but there's not really a clear place to put this -->
+    <!-- trigger cave missions in the level -->
+    <MissionTrigger missiontag="miningmission_playeroutpost" RequireDestinationPlayerOutpost="true" probability="0.25" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <Conditional resource="currentpopulation" condition="gt 3"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="nestmission_playeroutpost" RequireDestinationPlayerOutpost="true" probability="0.25" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <!-- 5 population required = doesn't appear until the player has progressed a bit with outpost building -->
+      <Conditional resource="currentpopulation" condition="gt 5"/>      
+      <Conditional resource="nestmissioncooldown" condition="lte 0"/>
+    </MissionTrigger>
+    <!-- trigger a pirate attack if there's some amount of wealth to steal and the population threshold is reached, and the player is entering their own outpost. Note: only one attack mission should be allowed to be active at a time -->
+    <MissionTrigger missiontag="pirateattackplayeroutpost" RequireDestinationPlayerOutpost="true" probability="0.05" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <Conditional resource="wealth" condition="gt 20"/>
+      <Conditional resource="wealth" condition="lte 50"/>
+      <Conditional resource="basepopulation" condition="gt 9"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="pirateattackplayeroutpost" RequireDestinationPlayerOutpost="true" probability="0.05" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <Conditional resource="wealth" condition="gt 50"/>
+      <Conditional resource="wealth" condition="lte 100"/>
+      <Conditional resource="basepopulation" condition="gt 9"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="pirateattackplayeroutpost" RequireDestinationPlayerOutpost="true" probability="0.1" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <Conditional resource="wealth" condition="gt 100"/>
+      <Conditional resource="basepopulation" condition="gt 9"/>
+    </MissionTrigger>
+  </LinkedResource>
+
+  <SimpleResource identifier="nestmissioncooldown" defaultamount="0,0" Hidden="true" LocationTypes="playeroutpost">
+    <Generation>
+      <Subtract constant="1"/>
+    </Generation>
+  </SimpleResource>
+
+  <!-- number of uncleared nests of each type near the outpost (only one nest can exist at a time) -->
+  <MissionResource identifier="activecrawlernest" MissionTag="playeroutpostcrawlernest" Hidden="true"/>
+  <MissionResource identifier="activemudraptornest" MissionTag="playeroutpostmudraptornest" Hidden="true"/>
+  <MissionResource identifier="activethreshernest" MissionTag="playeroutpostthreshernest" Hidden="true"/>
+  <!-- how many world steps the current nest has been left uncleared, resets when there's no nest -->
+  <SimpleResource identifier="nestdanger" defaultamount="0,0" Hidden="true">
+    <Generation ConditionalComparison="Or">
+      <Conditional resource="activecrawlernest" condition="gt 0"/>
+      <Conditional resource="activemudraptornest" condition="gt 0"/>
+      <Conditional resource="activethreshernest" condition="gt 0"/>
+      <Add constant="1"/>
+    </Generation>
+    <Generation>
+      <Conditional resource="activecrawlernest" condition="lte 0"/>
+      <Conditional resource="activemudraptornest" condition="lte 0"/>
+      <Conditional resource="activethreshernest" condition="lte 0"/>
+      <Set constant="0"/>
+    </Generation>
+    <!-- creatures from the nest start attacking the outpost after 3 world steps, and stronger ones after 7 -->
+    <MissionTrigger missiontag="nestattack_crawler1" RequireDestinationPlayerOutpost="true" probability="0.25" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0">
+      <Conditional resource="activecrawlernest" condition="gt 0"/>
+      <Conditional resource="nestdanger" condition="gte 3"/>
+      <Conditional resource="nestdanger" condition="lt 10"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="nestattack_crawler2" RequireDestinationPlayerOutpost="true" probability="0.25" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0">
+      <Conditional resource="activecrawlernest" condition="gt 0"/>
+      <Conditional resource="nestdanger" condition="gte 10"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="nestattack_mudraptor1" RequireDestinationPlayerOutpost="true" probability="0.25" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0">
+      <Conditional resource="activemudraptornest" condition="gt 0"/>
+      <Conditional resource="nestdanger" condition="gte 3"/>
+      <Conditional resource="nestdanger" condition="lt 10"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="nestattack_mudraptor2" RequireDestinationPlayerOutpost="true" probability="0.25" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0">
+      <Conditional resource="activemudraptornest" condition="gt 0"/>
+      <Conditional resource="nestdanger" condition="gte 10"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="nestattack_thresher1" RequireDestinationPlayerOutpost="true" probability="0.25" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0">
+      <Conditional resource="activethreshernest" condition="gt 0"/>
+      <Conditional resource="nestdanger" condition="gte 3"/>
+      <Conditional resource="nestdanger" condition="lt 10"/>
+    </MissionTrigger>
+    <MissionTrigger missiontag="nestattack_thresher2" RequireDestinationPlayerOutpost="true" probability="0.25" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0">
+      <Conditional resource="activethreshernest" condition="gt 0"/>
+      <Conditional resource="nestdanger" condition="gte 10"/>
+    </MissionTrigger>
+  </SimpleResource>
+  <!-- 
+  ########################################
+    FACILITIES 
+  ########################################
+  -->
+  <FacilityResource identifier="bunks" simulatedvalue="16" maxamount="20">
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="64,448,64,64" tile="false" maintainaspectratio="true"/>
+    <Override locationtype="uusi-turcu" simulatedvalue="26" maxamount="40" />
+    <Override locationtype="newiapetus" simulatedvalue="32" maxamount="40" />
+    <Override locationtype="playeroutpost" maxamount="100" />
+    
+    <Override locationtype="construction" simulatedvalue="8" minamount="10" maxamount="12" />
+    <Override locationtype="outpost" simulatedvalue="12" minamount="12" maxamount="20" />
+    <Override locationtype="settlement" simulatedvalue="16" minamount="15" maxamount="28" />
+    <Override locationtype="colony" simulatedvalue="20" minamount="15" maxamount="34" />
+    <Override locationtype="city" simulatedvalue="26" minamount="20" maxamount="40" />
+    <Override locationtype="camp" simulatedvalue="12" minamount="10" maxamount="20" />
+    <Override locationtype="base" defaultamount="14,16" minamount="12" maxamount="28"/>
+    <Override locationtype="military" simulatedvalue="20" minamount="15" maxamount="34" />
+    <Override locationtype="blockade" defaultamount="14,16" minamount="10" maxamount="28"/>
+    <Override locationtype="survey" hidden="true" />
+    <Override locationtype="mine" simulatedvalue="8" minamount="10" maxamount="12" />
+    <Override locationtype="study" simulatedvalue="12" minamount="10" maxamount="20" />
+    <Override locationtype="research" simulatedvalue="16" minamount="12" maxamount="28" />
+    <Override locationtype="clinic" simulatedvalue="12" minamount="10" maxamount="20" />
+    <Override locationtype="hospital" simulatedvalue="16" minamount="12" maxamount="28" />
+    <Override locationtype="clinic" simulatedvalue="12" minamount="10" maxamount="20" />
+    <Override locationtype="factory" simulatedvalue="12" minamount="12" maxamount="30" />
+    <Override locationtype="shipyard" simulatedvalue="12" minamount="12" maxamount="30" />
+    <Override locationtype="sinkingcircus" minamount="10" hidden="true" />
+    
+    
+    <Item tag="bunklarge" ratio="2"/>
+    <Item tag="bunksingle" ratio="1"/>
+    <ResourceStatusIndicator identifier="overcrowded">
+      <Conditional resource="bunks" condition="lt currentpopulation"/>
+      <icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="256,0,128,128" color="195,136,60,255" origin="0,0"/>
+    </ResourceStatusIndicator>
+  </FacilityResource>
+  <FacilityResource identifier="ethanolpowergenerator" hidden="true" simulatedvalue="0">
+    <Item tag="ethanolpowergenerator" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="reactor" simulatedvalue="1">
+    <Item tag="reactor" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="oxygengenerator" hidden="true" simulatedvalue="1">
+    <Item tag="oxygengenerator" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="oxygendispenser" hidden="true" simulatedvalue="0">
+    <Item tag="oxygendispenser" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="intakevent" hidden="true" simulatedvalue="1">
+    <Item tag="intakevent" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="oxygenplant" hidden="true" simulatedvalue="1">
+    <Item tag="oxygenplant" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="growlight" hidden="true" simulatedvalue="2">
+    <Item tag="growlight" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="oxygentanks" hidden="true" simulatedvalue="8">
+    <Item tag="oxygensource" ratio="1" />
+  </FacilityResource>
+  <!-- Only used for events -->
+  <FacilityResource identifier="opiates" hidden="true" simulatedvalue="8">
+    <Item tag="opiate" ratio="1" />
+  </FacilityResource>
+  
+  <!-- Regular outposts generally have 2 planters and 1 large planter. That makes for a value of 1+1+4 = 6-->
+  <FacilityResource identifier="planter" hidden="true" simulatedvalue="6">
+    <Override locationtype="city" simulatedvalue="20" />
+    <Override locationtype="uusi-turcu" simulatedvalue="24" />
+    <Override locationtype="newiapetus" simulatedvalue="24" />
+    <Override locationtype="military" simulatedvalue="0" />
+    <Override locationtype="mine" simulatedvalue="0" />
+    <Override locationtype="buddingoutpost" simulatedvalue="1" />
+    <Item tag="planter" ratio="1" />
+    <Item tag="largeplanter" ratio="3" /><!-- should get added on top of 'planter', for a ratio of 4 total, as largeplanters have both 'planter' and 'large planter' tag. -->
+  </FacilityResource>
+  
+  <SimpleResource identifier="weaponproductionfacility" hidden="true" defaultamount="0,0" simulatedvalue="0">
+    <Override locationtype="military" simulatedvalue="1" defaultamount="1,1" minamount="1" />
+    <Override locationtype="factory" simulatedvalue="1" defaultamount="1,1" minamount="1" />
+    <Override locationtype="city" simulatedvalue="1" defaultamount="1,1" minamount="1" />
+    <Override locationtype="uusi-turcu" simulatedvalue="1" defaultamount="1,1" minamount="1" />
+    <Override locationtype="newiapetus" simulatedvalue="1" defaultamount="1,1" minamount="1" />
+  </SimpleResource>
+  <SimpleResource identifier="mine" hidden="true" defaultamount="0,0" simulatedvalue="0">
+    <Override locationtype="mine" simulatedvalue="1" defaultamount="1,1" minamount="1" />
+  </SimpleResource>
+  <FacilityResource identifier="researchstation" simulatedvalue="0">
+    <Override locationtype="study" simulatedvalue="1" minamount="1" />
+    <Override locationtype="research" simulatedvalue="1" minamount="1" />
+    <Override locationtype="huskchurch" simulatedvalue="1" minamount="1" />
+    <Item tag="geneticresearchstation" ratio="1" />
+  </FacilityResource>
+
+  <!-- 
+  ########################################
+    ESSENTIALS (LIFE SUPPORT, POWER) 
+  ########################################
+  -->
+  <VariableResource identifier="ethanolpowergeneration" hidden="true">
+    <Setter>
+      <Conditional resource="ethanolpowergenerator" condition="gte 1"/>
+      <Conditional resource="ethanol" condition="gte 1"/>
+      <Set resource="ethanolpowergenerator"/>
+      <Multiply constant="400"/><!-- Each ethanol power generator has 400 power output -->
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="reactorpowergeneration" hidden="true">
+    <Setter>
+      <Conditional resource="reactor" condition="gte 1"/>
+      <Conditional resource="reactorfuel" condition="gt 0"/>
+      <!-- Note: fuel does not actually get spent. Players, however, could in theory rob all the fuel, leading to a crisis. -->
+      <Set resource="reactor"/>
+      <Multiply constant="20000"/><!-- Each reactor by default is 20,000 power? This number doesn't really matter atm, but could matter for future calculations if we want to be accurate about power consumption. -->
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="totalpowergeneration" hidden="true">
+    <ResourceStatusIndicator identifier="outofpower">
+      <Conditional resource="totalpowergeneration" condition="lte 0"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="896,256,128,128" color="243,162,50,255" origin="0,0"/>
+    </ResourceStatusIndicator>
+    <Setter>
+      <Set resource="reactorpowergeneration"/>
+      <Add resource="ethanolpowergeneration"/>
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="oxygengeneratorconsumption" hidden="true">
+    <Setter>
+      <Set resource="oxygengenerator"/>
+      <Multiply constant="1000"/>
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="growlightconsumption" hidden="true">
+    <Setter>
+      <Set resource="growlight"/>
+      <Multiply constant="1000"/>
+    </Setter>
+  </VariableResource>
+  <SimpleResource identifier="powergeneration" defaultamount="20000,20000" hidden="true">
+    <Generation>
+      <Set resource="totalpowergeneration"/>
+    </Generation>
+    <!-- Power consumption by large devices -->
+    <Generation>
+      <Subtract resource="oxygengeneratorconsumption"/>
+    </Generation>
+    <Generation>
+      <Subtract resource="growlightconsumption"/>
+    </Generation>  
+  </SimpleResource>
+  
+  <!-- Nuclear reactor fuel and consumption -->
+  <VariableResource identifier="reactorfuelconsumption" hidden="true">
+    <Setter>
+      <Set resource="reactor"/>
+      <Multiply constant="0.2"/><!-- Each reactor consumes 0.2 fuel (= 1/5 of a basic fuel rod) per timestep -->
+    </Setter>
+  </VariableResource>
+  <!-- DecreaseSequentially: fuel is consumed from basicfuel first, then advancedfuel, then superfuel (one rod at a time instead of a bit of each) -->
+  <CombinedResource identifier="reactorfuel" hidden="true" category="Power" maxamount="20" DecreaseSequentially="true">
+    <Generation DisabledOnLocationTypes="playeroutpost"><!-- PlayerOutposts have WorkstationComponents on reactors, avoid double consumption-->
+      <Subtract resource="reactorfuelconsumption"/>
+    </Generation>
+    <!-- We have 4 types of fuel rods. Fulgurium Fuel Rod has less health but more power than Thorium, so they're grouped in the same category -->
+    <!-- fuelrod = 1 fuel, so the amount shown in the UI matches the number of basic rods -->
+    <!-- fulguriumfuelrod = 150 health, 150 power -> count as 2 fuel-->
+    <!-- thoriumfuelrod = 200 health, 100 power -> count as 2 fuel -->
+    <!-- fulguriumfuelrodvolatile = 400 health, 150 power -> count as 5 fuel -->
+    <Resource identifier="basicfuel" ratio="1" /><!-- Ratios: basicfuel is more likely to be added as reactorfuel increases (decreases drain the resources in order, see DecreaseSequentially) -->
+    <Resource identifier="advancedfuel" ratio="0.1" />
+    <!-- Lets not spontaneously generate volatile rods, they are dangerous. Any volatile rods left in the outpost should still count as fuel though. -->
+    <Resource identifier="superfuel" ratio="0.1" allowincrement="false"/>
+  </CombinedResource>
+  <ItemResource identifier="basicfuel" hidden="true" simulatedvalue="3" defaultamount="3,4" maxamount="20" itemratio="1" AvoidEmptyingContainer="reactor" DepleteItemsInsteadOfRemoving="true" DepleteItemsGradually="true" SpawnOrder="1">
+    <Override locationtype="buddingoutpost" defaultamount="0,0" />
+    <Override locationtype="playeroutpost" DepleteItemsInsteadOfRemoving="true" />
+
+    <Generation DisabledOnLocationTypes="playeroutpost">
+      <Add constant="0.22"/>
+    </Generation>
+    
+    <GeneratedItem item="fuelrod" ratio="1" />
+    <Allow item="basicfuelrod" /><!-- Added as modding support -->
+  </ItemResource>
+  <ItemResource identifier="advancedfuel" hidden="true" simulatedvalue="0" defaultamount="0,0" maxamount="20" itemratio="0.5" AvoidEmptyingContainer="reactor" DepleteItemsInsteadOfRemoving="true" DepleteItemsGradually="true" SpawnOrder="1">
+    <Override locationtype="playeroutpost" DepleteItemsInsteadOfRemoving="true" />
+    <GeneratedItem item="thoriumfuelrod" ratio="1" />
+    <GeneratedItem item="fulguriumfuelrod" ratio="1" />
+    <Allow item="advancedfuelrod" /><!-- Added as modding support -->
+  </ItemResource>
+  <ItemResource identifier="superfuel" hidden="true" simulatedvalue="0" defaultamount="0,0" maxamount="20" itemratio="0.2" AvoidEmptyingContainer="reactor" DepleteItemsInsteadOfRemoving="true" DepleteItemsGradually="true" SpawnOrder="1">
+    <Override locationtype="playeroutpost" DepleteItemsInsteadOfRemoving="true" />
+    <GeneratedItem item="fulguriumfuelrodvolatile" ratio="1" />
+    <Allow item="superfuelrod" /><!-- Added as modding support -->
+  </ItemResource>
+
+  <ItemResource identifier="ethanol" hidden="true" simulatedvalue="5" itemratio="1" category="Power">
+    <Generation DisabledOnLocationTypes="playeroutpost"><!-- PlayerOutposts have WorkstationComponents on generators, avoid double consumption-->
+      <Subtract resource="ethanolpowergenerator"/>
+    </Generation>
+    <GeneratedItem item="ethanol" ratio="1" />
+  </ItemResource>
+
+  <ItemResource identifier="biofuelprocessableitems" hidden="true" simulatedvalue="0" itemratio="1" category="Power">
+    <GeneratedItem item="biofuelprocessable" ExcludedItem="seed" ratio="1" />
+  </ItemResource>
+
+  <SimpleResource identifier="oxygen" defaultamount="100,100" minamount="0" maxamount="100" hidden="true">
+    <ResourceStatusIndicator identifier="outofoxygen">
+      <Conditional resource="oxygen" condition="lte 0"/>
+      <icon texture="Content/UI/MainIconsAtlas.png" sourcerect="512,640,128,128" color="68,157,198,255" origin="0,0"/>
+    </ResourceStatusIndicator>
+    
+    <!-- Should be greater than 0 for population to live. Each (proper) source of oxygen provides roughly enough oxygen for 40 people. Should be clamped between 0 and 100 - cutting off power or killing all oxygen plants would kill population. -->
+    <Generation Source="RelatedResource" RelatedResource="oxygengenerator">
+      <Conditional resource="oxygengenerator" condition="gte 1"/>
+      <Conditional resource="powergeneration" condition="gt 0"/>
+      <Add constant="40"/>
+    </Generation>
+    <Generation Source="RelatedResource" RelatedResource="oxygendispenser">
+      <Conditional resource="oxygendispenser" condition="gte 1"/>
+      <Conditional resource="oxygentanks" condition="gt 0"/>
+      <Add resource="oxygendispenser" />
+      <Multiply constant="10" /><!-- Goal: Add 10 oxygen / timestep for every 1 oxygen dispenser. So 3 dispensers = 30 -->
+    </Generation>
+    <Generation Source="RelatedResource" RelatedResource="oxygenplant">
+      <Conditional resource="intakevent" condition="gte 1"/>
+      <Conditional resource="oxygenplant" condition="gt 0"/>
+      <!--Add resource="oxygenplant" /-->
+      <Add constant="40"/>
+    </Generation>
+    <!-- reduce oxygen an amount equal to population -->
+    <Generation Source="RelatedResource" RelatedResource="currentpopulation">
+      <Conditional resource="currentpopulation" condition="gt 0"/>
+      <Subtract resource="currentpopulation"/>
+    </Generation>
+  </SimpleResource>
+  <!-- 
+  ########################################
+    FOOD 
+  ########################################
+  -->
+
+  <!-- The food level at which the outpost considers itself to have a comfortable amount of food -->
+  <VariableResource identifier="surplusfoodthreshold" hidden="true">
+    <Setter>
+      <Set resource="consumptionquantity"/><!-- Population / 3 -->
+      <Multiply constant="10" /><!-- 10 work shifts worth of food, sending some away wouldn't hurt it too much -->
+      <Max constant="50" /><!-- In case of low population (and low consumption) we do want to make sure there's at least some baseline here -->
+    </Setter>
+    <!-- If there's no planters present, we wouldn't send food away, unless full -->
+    <Setter>
+      <Conditional resource="planter" condition="lt 1"/>
+      <Max constant="90" />
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="toolowfoodthreshold" hidden="true">
+    <Setter>
+      <Set resource="consumptionquantity"/>
+      <Multiply constant="6"/><!-- It takes 4 work shifts for food to arrive, add 2 work shifts as buffer. Result is population * 1.5 -->
+    </Setter>
+    <!-- If there's planters present, we can assume the outpost will replenish the food on its own and not try to buy food -->
+    <Setter>
+      <Conditional resource="planter" condition="gte 1"/>
+      <Min constant="0" />
+    </Setter>
+  </VariableResource>
+
+  <!-- Snacks, fish and plants are intended to be generated by workstations. Food is the sum of food items combined, so food increases as the number of food items increase. -->
+  <!-- Amount texts don't scale with population (30 food is a lot for 3 dwellers, but not that much for 15).-->
+  <CombinedResource identifier="food" maxamount="100" SoftMaxValueInTooltip="100" amounttexts="0:foodamount.none,1:foodamount.tiny,20:foodamount.low,40:foodamount.average,70:foodamount.high,90:foodamount.veryhigh"
+                    ShowInResourcesUI="true" ShowItemsInResourcesUI="true" MenuOrder="3">
+    <Override locationtype="survey" hidden="true" />
+    <Override locationtype="buddingoutpost" hidden="true" />
+    <Override locationtype="abandoned" hidden="true" />
+    <Override locationtype="playeroutpost" maxamount="200" />
+    <Resource identifier="rawplant" ratio="0.25"/>
+    <Resource identifier="rawfish" ratio="0.25"/>
+    <Resource identifier="basicfood" ratio="0.4"/>
+    <Resource identifier="luxuryfood" ratio="0.1"/>
+
+    <ResourceStatusIndicator identifier="starvation">
+      <Conditional resource="food" condition="lt currentpopulation"/>
+      <Icon texture="Content/UI/MainIconsAtlas.png" sourcerect="128,384,128,128" color="195,136,60,255" origin="0,0"/>
+      <PriceMultiplier ItemTags="fooditem,vanillafooditem" Multiplier="10.0" />
+    </ResourceStatusIndicator>
+
+    <ResourceStatusIndicator identifier="surplusfood" Hidden="true">
+      <Conditional resource="food" condition="gt 90"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="512,256,128,128" color="243,162,50,255" origin="0,0"/>
+      <PriceMultiplier ItemTags="fooditem,vanillafooditem" Multiplier="0.75" IncreaseAvailability="true" />
+    </ResourceStatusIndicator>
+
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="128,384,64,64" tile="false" maintainaspectratio="true"/>
+    <!-- reduce food by an amount equal to the population (1 inhabitant eats "one food" per world step) -->
+    <Generation LogTextTag="economylog.foodeatenbypopulation" RelatedResource="currentpopulation">
+      <Conditional resource="food" condition="gte 0"/>
+      <Conditional resource="currentpopulation" condition="gt 0"/>
+      <Subtract resource="consumptionquantity"/>
+    </Generation>
+    <!-- lots of food in storage -> reduce to have a soft cap on the food (can't store huge amounts of food without some starting to go bad?) -->
+    <Generation LogTextTag="economylog.foodspoilage">
+      <Conditional resource="food" condition="gte 80"/>
+      <Subtract constant="10"/>
+    </Generation>
+    <!-- Food aid: send food to adjacent outposts if there's excess food, and the destination outpost is lacking food. -->
+    <MissionTrigger missiontag="[faction]transportfood" RequireSameFactionDestinationOutpost="true" probability="1" AllowedFactions="Coalition,Separatists"  MaxDistanceFromDestinationOutpost="3" DisallowIfMissionsOfTypeInPath="Encounter">
+      <!-- The outpost needs to have some population and a decent amount of stockpiled food, defined by surplusfoodthreshold.-->
+      <Conditional resource="currentpopulation" condition="gt 9"/>
+      <Conditional resource="food" condition="gt surplusfoodthreshold"/>
+      <!-- food in destination outpost less than ideal (defined by toolowfoodthreshold), and has the means to pay for food -->
+      <Conditional resource="food" CompareFromDestinationOutpost="true" condition="lte toolowfoodthreshold" CompareToDestinationOutpost="true"/>
+      <Conditional resource="wealth" CompareFromDestinationOutpost="true" condition="gt 5" />
+      <Conditional resource="currentpopulation" CompareFromDestinationOutpost="true" condition="gt 9" /><!-- If population at destination is 9 or below, their food wouldn't anyways drop-->
+      <Generation resource="food" LogTextTag="economylog.mission.food_missiontransportfood">
+        <Subtract constant="30"/>
+      </Generation>
+      <Generation resource="wealth" target="destination" LogTextTag="economylog.mission.wealth_missiontransportfood">
+        <Subtract constant="5"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="2"/>
+      </Generation>
+    </MissionTrigger>
+  </CombinedResource>
+
+  <ItemResource identifier="waste" defaultamount="0,0" itemratio="1" Hidden="true">
+    <GeneratedItem item="poop" ratio="1" />
+  </ItemResource>
+
+  <ItemResource identifier="creaturefood" defaultamount="0,0" itemratio="1" Hidden="true">  
+    <Override locationtype="hydroponics" defaultamount="2,4" />
+    
+    <GeneratedItem item="compactedmeatchunk" ratio="0.5"/>
+    <GeneratedItem item="food" ratio="0.5"/> <!-- Pet food -->
+  </ItemResource>
+
+  <ItemResource identifier="creatureproducts" defaultamount="0,0" itemratio="0.5" Hidden="true">
+    <GeneratedItem item="mucusball" ratio="1"/>
+    <GeneratedItem item="hallucinogenicbufotoxin" ratio="1"/>
+    <GeneratedItem item="chitin" ratio="1"/>
+    <GeneratedItem item="smallmudraptoregg" ratio="1"/>
+    <GeneratedItem item="peanutegg" ratio="1"/>
+    <GeneratedItem item="psilotoadegg" ratio="1"/>
+    <GeneratedItem item="orangeboyegg" ratio="1"/>
+    <GeneratedItem item="balloonegg" ratio="1"/>
+    <GeneratedItem item="alienblood" ratio="1"/>
+  </ItemResource>
+
+  <ItemResource identifier="rawplant" defaultamount="8,12" maxamount="100" itemratio="1" Hidden="true" LogAsResource="food">
+    <Override locationtype="TutorialOutpost" defaultamount="3,4" />
+    <Override locationtype="hydroponics" defaultamount="14,18" />
+    
+    <!-- non-player outpost fake the production of food by generating some food plants based on the amount of planters -->
+    <Generation LogTextTag="economylog.foodproducedbyplants" RelatedResource="planter" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gt 0"/>
+      <Conditional resource="rawplant" condition="lt 50"/>
+      <!-- generation relative to the amount of planters -->
+      <Add resource="planter"/>
+    </Generation>
+    <GeneratedItem item="rawplantitem" ratio="1"/>
+    <GeneratedItem item="proteinbar" ratio="0.2"/><!-- Not really a plant (nor the ones below), but this means they have a lower 'food' resource value increase -->
+    <GeneratedItem item="energydrink" ratio="0.1"/>
+    <GeneratedItem item="beerbottle1" ratio="0.1"/>
+    <GeneratedItem item="beerbottle2" ratio="0.1"/>
+    <Allow item="rum"/>
+  </ItemResource>
+  <ItemResource identifier="rawfish" defaultamount="8,12" maxamount="100" itemratio="1" Hidden="true" LogAsResource="food">
+    <Override locationtype="TutorialOutpost" defaultamount="3,4" />
+
+    <!-- Ensure every outpost at least generates some food (through fishing at a flat rate) -->
+    <Generation LogTextTag="economylog.foodproducedbyfishing" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gt 0"/>
+      <Conditional resource="food" condition="lt 50"/>
+      <Add constant="2" />
+    </Generation>
+    
+    <GeneratedItem item="rawfishitem" ratio="1"/>
+  </ItemResource>
+  <!-- Cooked fish and plants, raw meat from creatures, snacks -->
+  <ItemResource identifier="basicfood" defaultamount="12,16" maxamount="100" itemratio="0.5" Hidden="true" LogAsResource="food">
+    <Override locationtype="TutorialOutpost" defaultamount="9,10" />
+    <Override locationtype="uusi-turcu" defaultamount="30,42" />
+    <Override locationtype="newiapetus" defaultamount="30,42" />
+    
+    <Override locationtype="construction" defaultamount="8,12" />
+    <Override locationtype="hydroponics" defaultamount="24,32" />
+    <Override locationtype="outpost" defaultamount="8,12" />
+    <Override locationtype="settlement" defaultamount="12,16" />
+    <Override locationtype="colony" defaultamount="18,24" />
+    <Override locationtype="city" defaultamount="30,42" />
+    <Override locationtype="camp" defaultamount="12,16" />
+    <Override locationtype="base" defaultamount="14,18" />
+    <Override locationtype="military" defaultamount="16,20" />
+    <Override locationtype="blockade" defaultamount="14,18" />
+    <Override locationtype="survey" defaultamount="0,0" />
+    <Override locationtype="mine" defaultamount="8,12" />
+    
+
+    <Generation LogTextTag="economylog.basicfoodfromplants" DisabledOnLocationTypes="playeroutpost"
+                TakeFromOtherResource="rawplant" TakeFromOtherResourceRatio="0.5">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="basicfood" condition="lt 40"/>
+      <Conditional resource="rawplant" condition="gte productionquantity"/>
+      <Add resource="productionquantity"/>
+      <Add resource="productionquantity"/>
+    </Generation>
+    <Generation LogTextTag="economylog.basicfoodfromfish" DisabledOnLocationTypes="playeroutpost"
+                TakeFromOtherResource="rawfish" TakeFromOtherResourceRatio="0.5">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="basicfood" condition="lt 40"/>
+      <Conditional resource="rawfish" condition="gte productionquantity"/>
+      <Add resource="productionquantity"/>
+      <Add resource="productionquantity"/>
+    </Generation>
+    
+    <GeneratedItem item="basicfooditem"/>
+    <GeneratedItem item="cookedplantitem"/>
+    <GeneratedItem item="cookedfishitem"/>
+  </ItemResource>
+  <!-- Cooked meat from creatures, mixed food items, drinks -->
+  <ItemResource identifier="luxuryfood" defaultamount="5,8" maxamount="100" itemratio="0.2" Hidden="true" LogAsResource="food">
+    <Override locationtype="TutorialOutpost" defaultamount="1,2" />
+    <Override locationtype="uusi-turcu" defaultamount="10,16" />
+    <Override locationtype="newiapetus" defaultamount="10,16" />    
+
+    <Override locationtype="construction" defaultamount="0,0" />
+    <Override locationtype="hydroponics" defaultamount="12,16" />
+    <Override locationtype="outpost" defaultamount="5,8" />
+    <Override locationtype="settlement" defaultamount="5,8" />
+    <Override locationtype="colony" defaultamount="6,10" />
+    <Override locationtype="city" defaultamount="10,16" />
+    <Override locationtype="camp" defaultamount="2,4" />
+    <Override locationtype="base" defaultamount="4,6" />
+    <Override locationtype="military" defaultamount="6,8" />
+    <Override locationtype="blockade" defaultamount="4,6" />
+    <Override locationtype="survey" defaultamount="0,0" />
+    <Override locationtype="mine" defaultamount="0,0" />
+    
+    <GeneratedItem item="hammerheadspawnmeat_cooked" ratio="0.8"/>
+    <GeneratedItem item="mudraptorexhausttubes_cooked" ratio="0.4"/>
+    <GeneratedItem item="crawlertorso_cooked" ratio="0.4"/>
+    <GeneratedItem item="mantisroe_cooked" ratio="0.1"/>
+    <GeneratedItem item="potroast" ratio="0.4"/>
+    <GeneratedItem item="bananapudding" ratio="0.4"/>
+    <!-- Other luxury and mixed food items do count as luxury food, but don't get generated naturally-->
+    <Allow item="luxuryfooditem"/>
+    <Allow item="mixedfooditem" />
+  </ItemResource>
+
+  <!-- 
+  ########################################
+    SECURITY
+  ########################################
+  -->
+  
+  <VariableResource identifier="wantstogeneratemilitarysupplies" hidden="true">
+    <Setter>
+      <Set constant="0"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="goods_military" condition="lte 50"/>
+      <Add constant="1"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="security_turretammo" condition="lte 5"/>
+      <Add constant="1"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="security_weaponammo" condition="lte 20"/>
+      <Add constant="1"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="security_weapons" condition="lte 8"/>
+      <Add constant="1"/>
+    </Setter>
+  </VariableResource>
+
+  <VariableResource identifier="militaryproduction" hidden="true">
+    <Setter>
+      <Set constant="1" />
+      <Add resource="weaponproductionfacility" />
+      <Multiply resource="productionquantity" />
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="militaryproduction_mininggoodsratio" hidden="true">
+    <Setter>
+      <Set resource="militaryproduction" />
+      <Multiply constant="0.25" />
+    </Setter>
+  </VariableResource>
+  
+  <CombinedResource identifier="goods_military" LogAsResource="goods_military" maxamount="100">
+    <Override locationtype="playeroutpost" maxamount="640" />
+
+    <Resource identifier="security_turretammo" ratio="2"/>
+    <Resource identifier="security_weaponammo" ratio="4"/>
+    <Resource identifier="security_weapons" ratio="2"/>
+
+    <ResourceStatusIndicator identifier="surplusweapons" Hidden="true">
+      <Conditional resource="goods_military" condition="gt 45"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="512,256,128,128" color="243,162,50,255" origin="0,0"/>
+      <PriceMultiplier ItemTags="weapon" Multiplier="0.75" IncreaseAvailability="true" />
+    </ResourceStatusIndicator>
+
+    <ResourceStatusIndicator identifier="shortageweapons" Hidden="true">
+      <Conditional resource="goods_military" condition="lt 5"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="512,256,128,128" color="243,162,50,255" origin="0,0"/>
+      <PriceMultiplier ItemTags="weapon" Multiplier="5.0" />
+    </ResourceStatusIndicator>
+
+    <!-- Generate goods_military based on population, IF there is a weaponproductionfacility and raw materials (goods_mining). -->
+    <Generation LogTextTag="economylog.goodsproduction_frommininggoods" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost" TakeFromOtherResource="goods_mining" TakeFromOtherResourceRatio="0.25">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="weaponproductionfacility" condition="gte 1"/>
+      <Conditional resource="goods_military" condition="lte 90"/>
+      <Conditional resource="goods_mining" condition="gte militaryproduction_mininggoodsratio"/>
+      <Add resource="militaryproduction"/>
+    </Generation>
+    <!-- Generate goods_military based on population, if there is no weaponproductionfacility.-->
+    <Generation LogTextTag="economylog.goodsproduction_frommininggoods" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost" TakeFromOtherResource="goods_mining" TakeFromOtherResourceRatio="0.25">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="weaponproductionfacility" condition="lt 1"/>
+      <Conditional resource="wantstogeneratemilitarysupplies" condition="gte 1"/>
+      <Conditional resource="goods_mining" condition="gte militaryproduction_mininggoodsratio"/>
+      <Add resource="militaryproduction"/>
+    </Generation>
+
+    <MissionTrigger missiontag="[faction]transportweapons" RequireSameFactionDestinationOutpost="true" probability="0.3" AllowedFactions="Coalition,Separatists"
+                    MaxDistanceFromDestinationOutpost="3" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gte 10"/>
+      <Conditional resource="goods_military" condition="gte 40"/>
+      <Conditional resource="goods_military" CompareFromDestinationOutpost="true" condition="lt 20" />
+      <Conditional resource="wealth" CompareFromDestinationOutpost="true" condition="gt 10" />
+      <Generation resource="goods_military" LogTextTag="economylog.mission.goodsmilitary_missiontransportweapons">
+        <Subtract constant="30"/>
+      </Generation>
+      <Generation resource="wealth" target="destination" LogTextTag="economylog.mission.wealth_missiontransportmilitary">
+        <Subtract constant="10"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="2"/>
+      </Generation>
+    </MissionTrigger>
+
+    <!-- send attack subs to hostile player outposts if there's enough people and military supplies (random raids) -->
+    <MissionTrigger missiontag="[faction]attackplayeroutpost_travel" RequireHostileDestinationOutpost="true" RequireDestinationPlayerOutpost="true" probability="0.1" AllowedFactions="Coalition,Separatists" 
+                    MaxDistanceFromDestinationOutpost="3"  DifficultyBasedOnFurthestExploredLevel="true"
+                    DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gt 12"/>
+      <Conditional resource="goods_military" condition="gt 30"/>
+      <!-- reduce population and military goods when sending out an assault sub. Returned if the assault succeeds -->
+      <Generation resource="goods_military" LogTextTag="economylog.mission.goodsmilitary_missionoutpostassault">
+        <Subtract constant="10"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="5"/>
+      </Generation>
+    </MissionTrigger>
+
+    <!-- send subs to take over player outposts that have been claimed from the faction, from further away and more frequently -->
+    <MissionTrigger missiontag="[faction]takeoverplayeroutpost_travel" RequireDestinationPlayerOutpost="true" RequirePreviouslySameFactionDestinationOutpost="true" probability="0.25" AllowedFactions="Coalition,Separatists,Descendants"
+                MaxDistanceFromDestinationOutpost="5" DifficultyBasedOnFurthestExploredLevel="true"
+                DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gt 10"/>
+      <Conditional resource="goods_military" condition="gt 30"/>
+      <Conditional resource="timesincetakenover" condition="lt 10" CompareFromDestinationOutpost="true"/>
+      <!-- reduce population and military goods when sending out an assault sub. Returned if the assault succeeds -->
+      <Generation resource="goods_military" LogTextTag="economylog.mission.goodsmilitary_missionoutpostassault">
+        <Subtract constant="10"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="5"/>
+      </Generation>
+    </MissionTrigger>
+  </CombinedResource>
+
+  <ItemResource identifier="security_turretammo" LogAsResource="goods_military" itemratio="1" maxamount="15" defaultamount="5,7" Hidden="true">
+    <Override locationtype="playeroutpost" maxamount="640" />
+
+    <!-- Coalition-specific -->
+    <GeneratedItem item="coilgunammoboxpiercing" faction="coalition" threshold="9" ratio="1" SpawnPriority="1" MaxCount="6" SpawnIfNoSpaceInContainer="false"/>
+    <GeneratedItem item="coilgunammobox" faction="coalition" ratio="2" MaxCount="9" SpawnIfNoSpaceInContainer="false" />
+
+    <!-- Separatist-specific -->
+    <GeneratedItem item="coilgunammoboxpiercing" faction="separatists" threshold="9" ratio="1" SpawnPriority="1" MaxCount="6" SpawnIfNoSpaceInContainer="false"/>
+    <GeneratedItem item="coilgunammobox" faction="separatists" ratio="3" MaxCount="9" SpawnIfNoSpaceInContainer="false" />
+
+    <!-- Descendant-specific -->
+    <GeneratedItem item="cuttinglaserammo_antiarmor" faction="descendants" threshold="9" ratio="1" SpawnPriority="1" MaxCount="6" SpawnIfNoSpaceInContainer="false"/>
+    <GeneratedItem item="cuttinglaserammo_basic" faction="descendants" ratio="3" MaxCount="9" SpawnIfNoSpaceInContainer="false" />
+
+    <!-- Fallback for outposts with no faction or a non-vanilla faction (e.g. from a mod) -->
+    <GeneratedItem item="coilgunammoboxpiercing" excludedfactions="coalition,separatists,descendants" ratio="1" SpawnPriority="1" MaxCount="6" SpawnIfNoSpaceInContainer="false"/>
+    <GeneratedItem item="coilgunammobox" excludedfactions="coalition,separatists,descendants" ratio="2" MaxCount="9" SpawnIfNoSpaceInContainer="false" />
+
+    <Allow item="ammobox" />
+    <Allow item="railgunammo" />
+
+    <!-- occasional outpost defense drains security_turretammo. -->
+    <Generation probability="0.1" LogTextTag="economylog.goodsusedindefense_turret" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="security_turretammo" condition="gte 2"/>
+      <Subtract constant="1"/>
+    </Generation>
+
+    <ResourceStatusIndicator identifier="outofturretpowerorammo" conditionalComparison="Or" Hidden="true">
+      <Conditional HasResourceStatusIndicator="outofpower" />
+      <Conditional resource="security_turretammo" condition="lt 2"/>
+    </ResourceStatusIndicator>
+    
+    <ResourceStatusIndicator identifier="turretsinoperative" conditionalComparison="And">
+      <Conditional HasResourceStatusIndicator="outofturretpowerorammo" />
+      <Conditional resource="anyturret" condition="gt 0"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="768,0,128,128" color="243,162,50,255" origin="0,0"/>
+    </ResourceStatusIndicator>
+  </ItemResource>
+  
+  <ItemResource identifier="security_weaponammo" LogAsResource="goods_military" itemratio="3" maxamount="60" defaultamount="20,23" SpawnOrder="1" Hidden="true">
+    <Override locationtype="playeroutpost" maxamount="640" />
+    <Override locationtype="TutorialOutpost" defaultamount="0,0" />
+    <Override locationtype="uusi-turcu" defaultamount="30,40" />
+    <Override locationtype="newiapetus" defaultamount="30,40" />
+    <Override locationtype="DescendantOutpost" defaultamount="16,24" itemratio="2" />
+
+    <Override locationtype="construction" defaultamount="0,0" />
+    <Override locationtype="outpost" defaultamount="10,14" />
+    <Override locationtype="settlement" defaultamount="16,20" />
+    <Override locationtype="colony" defaultamount="22,26" />
+    <Override locationtype="city" defaultamount="30,40" />
+    <Override locationtype="camp" defaultamount="22,26" />
+    <Override locationtype="base" defaultamount="26,32" />
+    <Override locationtype="military" defaultamount="32,40" />
+    <Override locationtype="blockade" defaultamount="26,32" />
+    <Override locationtype="survey" defaultamount="0,0" />
+    <Override locationtype="mine" defaultamount="10,14" />
+    <Override locationtype="study" defaultamount="10,14" />
+    <Override locationtype="clinic" defaultamount="10,14" />
+    <Override locationtype="hydroponics" defaultamount="10,14" />
+    <Override locationtype="sinkingcircus" defaultamount="0,0" />
+    
+    <!-- Coalition-specific -->
+    <GeneratedItem item="revolverround" faction="coalition" ratio="12" />
+    <GeneratedItem item="riflebullet" faction="coalition" ratio="12" />
+    <GeneratedItem item="smgmagazine" faction="coalition" threshold="25" ratio="2" />
+    <GeneratedItem item="assaultriflemagazine" faction="coalition" threshold="40" ratio="1" MaxCount="6" />
+
+    <!-- Separatist-specific -->
+    <GeneratedItem item="revolverround" faction="separatists" ratio="12" />
+    <GeneratedItem item="smgmagazine" faction="separatists" ratio="3" />
+    <GeneratedItem item="shotgunshell" faction="separatists" threshold="25" ratio="12" />
+    <GeneratedItem item="scrap" faction="separatists" threshold="40" ratio="4" MaxCount="12" />
+
+    <!-- Descendant-specific -->
+    <GeneratedItem item="gloopcontainer" faction="descendants" ratio="2" />
+    <GeneratedItem item="kineticcarbineammocontainer" faction="descendants" threshold="17" ratio="3" MaxCount="24" />
+
+    <!-- Fallback for outposts with no faction or a non-vanilla faction (e.g. from a mod) -->
+    <GeneratedItem item="revolverround" excludedfactions="coalition,separatists,descendants" ratio="12" />
+    <GeneratedItem item="riflebullet" excludedfactions="coalition,separatists,descendants" ratio="12" />
+    <GeneratedItem item="smgmagazine" excludedfactions="coalition,separatists,descendants" ratio="3" />
+    <GeneratedItem item="shotgunshell" excludedfactions="coalition,separatists,descendants" ratio="12" />
+
+    <Allow item="handheldammo" />
+    <Allow item="handgrenade" />
+    
+     <!-- occasional outpost defense drains security_weaponammo IF there is not enough turret ammo. -->
+    <Generation probability="0.1" LogTextTag="economylog.goodsusedindefense_cqc" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional HasResourceStatusIndicator="turretsinoperative" />
+      <Conditional HasResourceStatusIndicator="! lackofammunitionorweapons" />
+      <Subtract constant="10"/>
+    </Generation>
+
+    <ResourceStatusIndicator identifier="lackofammunitionorweapons" conditionalComparison="Or">
+      <Conditional resource="security_weaponammo" condition="lt 10"/>
+      <Conditional resource="security_weapons" condition="lte 5"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="512,256,128,128" color="243,162,50,255" origin="0,0"/>
+    </ResourceStatusIndicator>
+  </ItemResource>
+
+  <ItemResource identifier="security_weapons" LogAsResource="goods_military" itemratio="1" maxamount="25" defaultamount="9,12" Hidden="true">
+    <Override locationtype="playeroutpost" maxamount="640" />
+    <Override locationtype="uusi-turcu" defaultamount="14,16" />
+    <Override locationtype="newiapetus" defaultamount="14,16" />
+    <Override locationtype="DescendantOutpost" defaultamount="14,16" />
+
+    <Override locationtype="construction" defaultamount="0,0" />
+    <Override locationtype="outpost" defaultamount="6,9" />
+    <Override locationtype="settlement" defaultamount="9,12" />
+    <Override locationtype="colony" defaultamount="10,14" />
+    <Override locationtype="city" defaultamount="14,16" />
+    <Override locationtype="camp" defaultamount="12,14" />
+    <Override locationtype="base" defaultamount="14,16" />
+    <Override locationtype="military" defaultamount="16,18" />
+    <Override locationtype="blockade" defaultamount="14,16" />
+    <Override locationtype="survey" defaultamount="0,0" />
+    <Override locationtype="mine" defaultamount="6,9" />
+    <Override locationtype="study" defaultamount="6,9" />
+    <Override locationtype="clinic" defaultamount="6,9" />
+    <Override locationtype="hydroponics" defaultamount="6,9" />
+    <Override locationtype="sinkingcircus" defaultamount="0,0" />
+    
+    <!-- Coalition-specific -->
+    <GeneratedItem item="revolver" faction="coalition" MaxCount="12" />
+    <GeneratedItem item="rifle" faction="coalition" MaxCount="6" />
+    <GeneratedItem item="smg" faction="coalition" threshold="10" MaxCount="5" Ratio="0.75" />
+    <GeneratedItem item="assaultrifle" faction="coalition" threshold="20" MaxCount="2" Ratio="0.5" />
+
+    <!-- Separatist-specific -->
+    <GeneratedItem item="revolver" faction="separatists" MaxCount="12" />
+    <GeneratedItem item="machinepistol" faction="separatists" MaxCount="6" />
+    <GeneratedItem item="shotgun" faction="separatists" threshold="10" MaxCount="5" Ratio="0.75" />
+    <GeneratedItem item="scrapcannon" faction="separatists" threshold="20" MaxCount="2" Ratio="0.5" />
+    
+    <!-- Descendant-specific -->
+    <GeneratedItem item="glooplobber" faction="descendants" MaxCount="16" />
+    <GeneratedItem item="gloopshotgun" faction="descendants" threshold="10" MaxCount="7" Ratio="0.75" />
+    <GeneratedItem item="kineticcarbine" faction="descendants" threshold="20" MaxCount="2" Ratio="0.5" />
+
+    <!-- Fallback for outposts with no faction or a non-vanilla faction (e.g. from a mod) -->
+    <GeneratedItem item="revolver" excludedfactions="coalition,separatists,descendants" MaxCount="10" />
+    <GeneratedItem item="rifle" excludedfactions="coalition,separatists,descendants" MaxCount="6" />
+    <GeneratedItem item="smg" excludedfactions="coalition,separatists,descendants" MaxCount="6" />
+    <GeneratedItem item="machinepistol" excludedfactions="coalition,separatists,descendants" MaxCount="6" />
+    <GeneratedItem item="shotgun" excludedfactions="coalition,separatists,descendants" MaxCount="6" />
+    
+    <Allow item="weapon" />
+  </ItemResource>
+  
+  <NPCResource identifier="security_fightingpopulation" 
+               simulatedvalue="4"
+               AcceptedJobs="securityofficer,outpostsecurityofficer,vipsecurityofficer,dweller_securityofficer"
+               AmountAddedByJob="1.0"
+               RelevantSkill="weapons" MinSkillAmount="40" AmountAddedBySkillMin="1.0" AmountAddedBySkillMax="2.0"
+               hidden="true">
+    <Override locationtype="military" simulatedvalue="6" />
+    <Override locationtype="city" simulatedvalue="9" />
+    <Override locationtype="uusi-turcu" simulatedvalue="9" />
+    <Override locationtype="newiapetus" simulatedvalue="9" />
+  </NPCResource>
+  
+  <FacilityResource identifier="coilgunammo" hidden="true" simulatedvalue="6">
+    <Override locationtype="military" simulatedvalue="10" />
+    <Override locationtype="uusi-turcu" simulatedvalue="10" />
+    <Override locationtype="newiapetus" simulatedvalue="10" />
+    <Override locationtype="city" simulatedvalue="10" />
+    <Item tag="coilgunammo" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="chaingunammo" hidden="true" simulatedvalue="0">
+    <Item tag="chaingunammo" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="pulselaserammo" hidden="true" simulatedvalue="0">
+    <Item tag="pulselaserammo" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="cuttinglaserammo" hidden="true" simulatedvalue="0">
+    <Item tag="cuttinglaserammo" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="swarmlauncherammo" hidden="true" simulatedvalue="0">
+    <Item tag="swarmlauncherammo" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="flakcannonammo" hidden="true" simulatedvalue="0">
+    <Override locationtype="city" simulatedvalue="3" />
+    <Item tag="flakcannonammo" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="railgunammo" hidden="true" simulatedvalue="0">
+    <Item tag="railgunammo" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="thalescannonammo" hidden="true" simulatedvalue="0">
+    <Item tag="thalescannonammo" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="anyturret" hidden="true" simulatedvalue="3">
+    <Item tag="turret" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="coilgunturrets" hidden="true" simulatedvalue="3">
+    <Override locationtype="military" simulatedvalue="4" />
+    <Override locationtype="uusi-turcu" simulatedvalue="3" />
+    <Override locationtype="newiapetus" simulatedvalue="2" />
+    <Item tag="coilgun" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="chaingunturrets" hidden="true" simulatedvalue="0">
+    <Item tag="chaingun" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="pulselaserturrets" hidden="true" simulatedvalue="0">
+    <Item tag="pulselaser" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="cuttinglaserturrets" hidden="true" simulatedvalue="0">
+    <Item tag="cuttinglaserturret" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="swarmlauncherturrets" hidden="true" simulatedvalue="0">
+    <Item tag="swarmlauncher" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="flakcannonturrets" hidden="true" simulatedvalue="0">
+    <Override locationtype="city" simulatedvalue="1" />
+    <Item tag="flakcannon" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="railgunturrets" hidden="true" simulatedvalue="0">
+    <Item tag="railgun" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="doublecoilgunturrets" hidden="true" simulatedvalue="0">
+    <Item tag="doublecoilgun" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="thalescannonturrets" hidden="true" simulatedvalue="0">
+    <Item tag="thalescannon" ratio="1" />
+  </FacilityResource>
+  <VariableResource identifier="smallturretpower" hidden="true">
+    <Setter>
+      <!-- Reset first -->
+      <Set constant="0" />
+    </Setter>
+    <Setter>
+      <Conditional resource="coilgunammo" condition="gt 1"/>
+      <Add resource="coilgunturrets"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="chaingunammo" condition="gt 1"/>
+      <Add resource="chaingunturrets"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="pulselaserammo" condition="gt 1"/>
+      <Add resource="pulselaserturrets"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="cuttinglaserammo" condition="gt 1"/>
+      <Add resource="cuttinglaserturrets"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="swarmlauncherammo" condition="gt 1"/>
+      <Add resource="swarmlauncherturrets"/>
+    </Setter>
+    <Setter>
+      <Multiply constant="2.5"/>
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="largeturretpower" hidden="true">
+    <Setter>
+      <!-- Reset first -->
+      <Set constant="0" />
+    </Setter>
+    <Setter>
+      <Conditional resource="flakcannonammo" condition="gt 1"/>
+      <Add resource="flakcannonturrets"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="railgunammo" condition="gt 1"/>
+      <Add resource="railgunturrets"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="coilgunammo" condition="gt 1"/>
+      <Add resource="doublecoilgunturrets"/>
+    </Setter>
+    <Setter>
+      <Conditional resource="thalescannonammo" condition="gt 1"/>
+      <Add resource="thalescannonturrets"/>
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="security_totalturretpower" hidden="true">
+    <Setter>
+      <Set constant="0" />
+    </Setter>
+    <Setter>
+      <Conditional resource="powergeneration" condition="gt 0"/><!-- Turrets require power -->
+      <Conditional HasResourceStatusIndicator="! turretsinoperative" />
+      <Add resource="smallturretpower"/>
+      <Add resource="largeturretpower"/>
+    </Setter>
+    <Setter>
+      <!-- Capped by available fightingpopulation -->
+      <Min resource="security_fightingpopulation"/>
+      <Multiply constant="4"/>
+    </Setter>
+  </VariableResource>
+  
+  
+  <!-- Define handheld ammo resources as FacilityResource - we only count them here for security purposes, we decrease them elsewhere. -->
+  <!-- Custom ranged weapon counting -->
+  <FacilityResource identifier="scrapcannonammo" hidden="true" simulatedvalue="2">
+    <Item tag="scrapcannonammo" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="scrapcannonpower" hidden="true" simulatedvalue="0">
+    <Item tag="scrapcannon" ratio="10" />
+  </FacilityResource>
+  <FacilityResource identifier="nucleargunpower" hidden="true" simulatedvalue="0">
+    <Item tag="nucleargun" ratio="10" />
+  </FacilityResource>
+  <FacilityResource identifier="alienammo" hidden="true" simulatedvalue="0">
+    <Item tag="alienpowercell" ratio="1" />
+  </FacilityResource>
+  <FacilityResource identifier="alienweaponpower" hidden="true" simulatedvalue="0">
+    <Item tag="alienpistol" ratio="2" />
+    <Item tag="ancientweapon" ratio="8" />
+  </FacilityResource>
+  <FacilityResource identifier="rangedweaponammo" hidden="true" simulatedvalue="40">
+    <Item tag="handheldammo" ratio="1" />
+    <!-- Count magazines more than single bullets (one revolver round shouldn't count as much) -->
+    <Item tag="smgammo" ratio="5" />
+    <Item tag="assaultrifleammo" ratio="7" />
+    <Item tag="hmgammo" ratio="9" />
+    <Item tag="glooplobberammo" ratio="5" />
+    <Item tag="chaosbazookaammo" ratio="9" />
+  </FacilityResource>
+
+  <CombinedResource identifier="rangedweaponammo_combined" hidden="true" simulatedvalue="42">
+    <Resource identifier="rangedweaponammo" ratio="1" />
+    <Resource identifier="alienammo" ratio="1" />
+    <Resource identifier="scrapcannonammo" ratio="1" />
+    <Resource identifier="reactorfuel" ratio="1" />
+  </CombinedResource>
+  
+  <FacilityResource identifier="security_rangedweaponpower" hidden="true" simulatedvalue="20">
+    <Override locationtype="military" simulatedvalue="40" />
+    <Override locationtype="city" simulatedvalue="30" />
+    <Override locationtype="uusi-turcu" simulatedvalue="55" />
+    <Override locationtype="newiapetus" simulatedvalue="60" />
+    <Override locationtype="descendantoutpost" simulatedvalue="40" />
+    
+    <Item tag="rangedweapon" ratio="2" />
+    <Item tag="midtierrangedweapon" ratio="2" />
+    <Item tag="hightierrangedweapon" ratio="4" />
+    <!-- We're not too strict about checking if weapons have valid ammunition, so this is a simplified approach -->
+  </FacilityResource>
+  <FacilityResource identifier="security_meleeweaponpower" hidden="true" simulatedvalue="0">
+    <Item tag="meleeweapon" ratio="1" />
+    <Item tag="hightiermeleeweapon" ratio="4" /><!-- Boarding Axe, Ceremonial Sword -->
+  </FacilityResource>
+  <FacilityResource identifier="security_armoritempower" hidden="true" simulatedvalue="0"> 
+    <Item tag="armor" ratio="2" />
+    <Item tag="helmet" ratio="2" />
+    <Item tag="defensiveitem" ratio="2" />
+  </FacilityResource>
+  <FacilityResource identifier="security_exosuitpower" hidden="true" simulatedvalue="0">
+    <Item tag="deepdivinglarge" ratio="10" />
+  </FacilityResource>
+
+  <SimpleResource identifier="security_patrolbonus" hidden="true" defaultamount="0,0">
+    <Generation>
+      <Subtract constant="2"/>
+      <Max constant="0"/>
+    </Generation>
+  </SimpleResource>
+  <VariableResource identifier="security_ammobonus" hidden="true">
+    <Setter>
+      <Set constant="0" />
+      <Add resource="security_weaponammo"/>
+      <Divide constant="2.5" />
+      <Add resource="security_turretammo"/>
+    </Setter>
+  </VariableResource>
+  <VariableResource identifier="security_closequarterspower" hidden="true">
+    <Setter>
+      <Set constant="0" />
+      <Add resource="security_meleeweaponpower"/><!-- Simulated: 2 -->
+      <Add resource="security_armoritempower"/><!-- Simulated: 2 or 4 -->
+      <Add resource="security_exosuitpower"/><!-- Simulated: 0 -->
+    </Setter>
+    <Setter>
+      <Conditional resource="rangedweaponammo" condition="gt 0"/>
+      <Conditional HasResourceStatusIndicator="! lackofammunitionorweapons" />
+      <Add resource="security_rangedweaponpower"/><!-- Simulated: 20, 30 or 40 -->
+    </Setter>
+    <Setter>
+      <Conditional resource="scrapcannonammo" condition="gt 0"/>
+      <Add resource="scrapcannonpower"/><!-- Simulated: 0 -->
+    </Setter>
+    <Setter>
+      <Conditional resource="reactorfuel" condition="gt 0"/>
+      <Add resource="nucleargunpower"/><!-- Simulated: 0 -->
+    </Setter>
+    <Setter>
+      <Conditional resource="alienammo" condition="gt 0"/>
+      <Add resource="alienweaponpower"/><!-- Simulated: 0 -->
+    </Setter>
+    <Setter>
+      <Divide constant="2" /><!-- Simulated: 24/2=12 or 36/2=18-->
+    </Setter>
+  </VariableResource>
+
+  <VariableResource identifier="security" amounttexts="0:securitylevel.tiny,10:securitylevel.low,25:securitylevel.average,70:securitylevel.high,90:securitylevel.veryhigh" MaxAmount="100"
+                    ShowInResourcesUI="true" ShowItemsInResourcesUI="true" MenuOrder="5">
+    <Override locationtype="buddingoutpost" hidden="true" />
+    <Override locationtype="abandoned" hidden="true" />
+    <Override locationtype="construction" hidden="true" />
+    <Override locationtype="survey" hidden="true" />
+    <Override locationtype="mine" hidden="true" />
+    <Override locationtype="sinkingcircus" hidden="true" />
+    
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="0,384,64,64" tile="false" maintainaspectratio="true"/>
+
+    <!--Disabled: better covered with more detailed messages.. ResourceStatusIndicator identifier="lowsecurity">
+      <Conditional resource="security" condition="lte 25"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="512,256,128,128" color="251,27,27,255" origin="0,0"/>
+    </ResourceStatusIndicator-->
+    
+    <Setter>
+      <Conditional resource="security_fightingpopulation" condition="gte 1"/>
+      <Set constant="0"/>
+      <Add resource="security_fightingpopulation"/>
+      <Add resource="security_fightingpopulation"/><!-- Typically 10 or 14 (2x 5 or 7). Added twice because it's usually a low value -->
+      <Add resource="security_totalturretpower"/><!-- Typically 12 or 16 -->
+      <Add resource="security_closequarterspower"/><!-- Typically 14 or 19 -->
+      <Add resource="security_ammobonus"/><!-- Max 35. Unlike the other values, this will vary a lot more -->
+      
+      <!-- Range of 36 (at no ammobonus) to 71 (at max ammo bonus) on non-military, non-city outposts. -->
+      <!-- Range of 47 (at no ammobonus) to 82 (at max ammo bonus) on non-military, non-city outposts. -->
+      
+      <Add resource="security_patrolbonus"/><!-- Patrols add 20 security temporarily (ticking down by 2 every world step)-->
+      <Subtract resource="nestdanger"/><!-- An uncleared nest drains 1 security per world step it's been left alive, until it's cleared -->
+      
+      <!-- Just to make these shop up in the Resource UI correctly uwu-->
+      <Add resource="goods_military"/>
+      <Subtract resource="goods_military"/>
+    </Setter>
+
+    <!-- Assaults, patrols and raids: use security, wealth and population as a means to expand factions and exert control  -->
+    <MissionTrigger missiontag="[faction]assaultnpcoutpost" RequireDifferentFactionDestinationOutpost="true" probability="0.15" AllowedFactions="Coalition,Separatists" MaxDistanceFromDestinationOutpost="2" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gte 18"/>
+      <Conditional resource="security" condition="gte 60" />
+      <Conditional resource="goods_military" condition="gte 60" />
+      <!-- Only assault valid targets. Security below 30 = can be assaulted and conquered -->
+      <Conditional resource="security" CompareFromDestinationOutpost="true" condition="lt 30" />
+      <Conditional resource="wealth" condition="gt 40" />
+      <!-- Keeps some reserve wealth: require 40, use only 30 -->
+      <Generation resource="wealth" LogTextTag="economylog.mission.wealth_missionassault">
+        <Subtract constant="30"/>
+      </Generation>
+      <Generation resource="goods_military" LogTextTag="economylog.mission.goodsmilitary_missionoutpostassault">
+        <Subtract constant="30"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="3"/>
+      </Generation>
+    </MissionTrigger>
+    <MissionTrigger missiontag="[faction]patrol" RequireSameFactionDestinationOutpost="true" probability="0.2" AllowedFactions="Coalition,Separatists" MaxDistanceFromDestinationOutpost="2" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gte 14"/>
+      <Conditional resource="security" condition="gte 40" />
+      <Conditional resource="security" CompareFromDestinationOutpost="true" condition="lt 40" />
+      <Conditional resource="goods_military" condition="gte 60" />
+      <Conditional resource="wealth" condition="gt 30" />
+      <Generation resource="wealth" LogTextTag="economylog.mission.wealth_missionpatrol">
+        <Subtract constant="20"/>
+      </Generation>
+      <Generation resource="goods_military" LogTextTag="economylog.mission.goodsmilitary_missionpatrol">
+        <Subtract constant="20"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="2"/>
+      </Generation>
+    </MissionTrigger>
+    <MissionTrigger missiontag="[faction]raid" RequireDifferentFactionDestinationOutpost="true" probability="0.2" AllowedFactions="Coalition,Separatists" MaxDistanceFromDestinationOutpost="2" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gte 14"/>
+      <Conditional resource="security" condition="gte 40" />
+      <Conditional resource="goods_military" condition="gte 60" />
+      <Conditional resource="wealth" condition="gt 30" />
+      <!-- Only raid valid targets. If the target's population or wealth is very low, it is better to gather strength for an assault instead -->
+      <Conditional resource="currentpopulation" CompareFromDestinationOutpost="true" condition="gt 6" />
+      <Conditional resource="wealth" CompareFromDestinationOutpost="true" condition="gt 20" />
+      
+      <Generation resource="wealth" LogTextTag="economylog.mission.wealth_missionraid">
+        <Subtract constant="20"/>
+      </Generation>
+      <Generation resource="goods_military" LogTextTag="economylog.mission.goodsmilitary_missionraid">
+        <Subtract constant="20"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="2"/>
+      </Generation>
+    </MissionTrigger>
+  </VariableResource>
+
+  <!-- 
+  ########################################
+    PRODUCTION / GOODS 
+  ########################################
+  -->
+  <!-- Consumable produced goods.-->
+  <CombinedResource identifier="producedgoods" amounttexts="0:producedgoodsamount.tiny,30:producedgoodsamount.low,70:producedgoodsamount.average,120:producedgoodsamount.high,150:producedgoodsamount.veryhigh" maxamount="200"
+                    ShowInResourcesUI="true" ShowItemsInResourcesUI="true" MenuOrder="4">
+    <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="192,384,64,64" tile="false" maintainaspectratio="true"/>
+    <Override locationtype="buddingoutpost" hidden="true" />
+    <Override locationtype="abandoned" hidden="true" />
+    <Override locationtype="construction" hidden="true"  />
+    <Override locationtype="survey" hidden="true"  />
+    <Override locationtype="sinkingcircus" hidden="true"  />    
+
+    <!-- Max amount = 50 -->
+    <Resource identifier="goods_essentials" ratio="0.2" />
+    <!-- Max amount = 50 -->
+    <Resource identifier="goods_mining" ratio="0.5" />
+    <!-- Max amount = 50 -->
+    <Resource identifier="goods_research" ratio="0.5" />
+
+    <!-- Do not allow incrementing workstation_goods, since they should only be generated through workstations -->
+    <Resource identifier="workstation_goods" allowincrement="false" />
+  </CombinedResource>
+
+  <!-- 
+  Resource for workstations to increment and add their output to, we don't define any generated items
+  or a list of allowed items, so any item can be added into this resource.
+  -->
+  <ItemResource identifier="workstation_goods" itemratio="1" Hidden="true"/>
+
+  <!-- Separate tracking of tools, we want less of these than actual consumable items. -->
+  <ItemResource identifier="goods_toolsequipment" itemratio="1" defaultamount="40,40" maxamount="50" LogAsResource="goods_toolsequipment" Hidden="true" SpawnOrder="-1">
+    <Override locationtype="playeroutpost" maxamount="640" />
+    <!-- No need to have as low as a maxamount on player outposts -->
+    <Override locationtype="city" defaultamount="60,60" maxamount="70" />
+
+    <Override locationtype="construction" defaultamount="5,10" />
+    <Override locationtype="outpost" defaultamount="15,20" />
+    <Override locationtype="settlement" defaultamount="20,25" />
+    <Override locationtype="colony" defaultamount="25,30" />
+    <Override locationtype="city" defaultamount="30,35" />
+    <Override locationtype="camp" defaultamount="15,20" />
+    <Override locationtype="base" defaultamount="20,25" />
+    <Override locationtype="military" defaultamount="25,30" />
+    <Override locationtype="blockade" defaultamount="20,25" />
+    <Override locationtype="survey" defaultamount="0,0" />
+    <Override locationtype="mine" defaultamount="10,15" />
+    <Override locationtype="study" defaultamount="15,20" />
+    <Override locationtype="research" defaultamount="20,25" />
+    <Override locationtype="clinic" defaultamount="15,20" />
+    <Override locationtype="hospital" defaultamount="20,25" />
+    <Override locationtype="hydroponics" defaultamount="20,25" />
+    <Override locationtype="factory" defaultamount="30,35" />
+    <Override locationtype="shipyard" defaultamount="20,25" />
+    <Override locationtype="huskchurch" defaultamount="20,25" />
+    <Override locationtype="sinkingcircus" defaultamount="10,15" />
+    <Override locationtype="pirateoutpost" defaultamount="25,35" />
+    
+    <!-- Replenish tools, requires mining goods. -->
+    <Generation LogTextTag="economylog.goodsproduction_frommininggoods" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost" TakeFromOtherResource="goods_mining" TakeFromOtherResourceRatio="0.25">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="goods_toolsequipment" condition="lt 40"/>
+      <Conditional resource="goods_mining" condition="gte 1"/>
+      <Add resource="productionquantity"/>
+    </Generation>
+
+    <GeneratedItem item="divingsuit" ratio="2" SpawnIfNoSpaceInContainer="false"/>
+    <GeneratedItem item="weldingtool" ratio="2" />
+    <GeneratedItem item="plasmacutter"/>
+    <GeneratedItem item="divingmask" ratio="5" MaxCount="12" />
+    <GeneratedItem item="screwdriver" ratio="3" excludeditem="repairpack" />
+    <GeneratedItem item="wrench" ratio="3" excludeditem="repairpack" />
+  </ItemResource>
+
+  <!-- Generated manually only for player outposts, can be ignored by AI outposts -->
+  <ItemResource identifier="goods_essentials_raw" itemratio="1" Hidden="true">
+    <GeneratedItem item="fiberplant"/>
+    <GeneratedItem item="elastinplant"/>
+    <GeneratedItem item="aquaticpoppy"/>
+    <GeneratedItem item="yeastshroom"/>
+    <GeneratedItem item="slimebacteria"/>
+  </ItemResource>
+
+  <!-- Consumeable essential goods -->
+  <ItemResource identifier="goods_essentials" itemratio="2" defaultamount="25,30" maxamount="50" LogAsResource="goods_essentials" SpawnOrder="1">
+    <Override locationtype="playeroutpost" maxamount="640" DepleteItemsInsteadOfRemoving="true"  /><!-- No need to have as low as a maxamount on player outposts -->
+    <Override locationtype="TutorialOutpost" defaultamount="2,3" />
+    <!-- don't allow these special locations to run out of essentials (which would lead to population loss) -->
+    <Override locationtype="uusi-turcu" minamount="10" />
+    <Override locationtype="newiapetus" minamount="10" />
+
+    <Override locationtype="construction" defaultamount="2,3" />
+    <Override locationtype="outpost" defaultamount="15,20" />
+    <Override locationtype="settlement" defaultamount="20,25" />
+    <Override locationtype="colony" defaultamount="25,30" />
+    <Override locationtype="city" defaultamount="30,35" />
+    <Override locationtype="camp" defaultamount="15,20" />
+    <Override locationtype="base" defaultamount="20,25" />
+    <Override locationtype="military" defaultamount="25,30" />
+    <Override locationtype="blockade" defaultamount="20,25" />
+    <Override locationtype="survey" defaultamount="0,0" />
+    <Override locationtype="mine" defaultamount="10,15" />
+    <Override locationtype="study" defaultamount="15,20" />
+    <Override locationtype="research" defaultamount="20,25" />
+    <Override locationtype="clinic" defaultamount="15,20" />
+    <Override locationtype="hospital" defaultamount="20,25" />
+    <Override locationtype="hydroponics" defaultamount="20,25" />
+    <Override locationtype="factory" defaultamount="30,35" />
+    <Override locationtype="shipyard" defaultamount="20,25" />
+    <Override locationtype="huskchurch" defaultamount="20,25" />
+    <Override locationtype="sinkingcircus" defaultamount="10,15" />
+    <Override locationtype="pirateoutpost" defaultamount="25,35" />
+    
+    <!-- Generate essential goods based on population, requires mining goods. -->
+    <Generation LogTextTag="economylog.goodsproduction_frommininggoods" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost" TakeFromOtherResource="goods_mining" TakeFromOtherResourceRatio="0.25">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="goods_essentials" condition="lt 50"/>
+      <Conditional resource="goods_mining" condition="gte 1"/>
+      <Add resource="productionquantity"/>
+    </Generation>
+    <!-- Consume essential goods at a flat rate (basic maintenance) -->
+    <Generation LogTextTag="economylog.goodsessentialsusage" RelatedResource="currentpopulation" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="goods_essentials" condition="gte 1"/>
+      <Subtract constant="0.4" />
+    </Generation>
+
+    <!--
+    List of items that are generated by this resource when it is incremented. (Caused by the CombinedResource incrementing)
+    In this case when no ratio is specified, all items are generated equally.
+    Resource generators can still add custom items that are not on the list into this resource
+    if they want since there are no Allow elements defined.
+    -->
+    <GeneratedItem item="weldingfueltank" />
+    <GeneratedItem item="oxygentank" ratio="2" />
+    <GeneratedItem item="antibleeding1" ratio="4"/>
+    <GeneratedItem item="antibloodloss1" ratio="2" />
+    <GeneratedItem item="antidama1"/>
+    <GeneratedItem item="ethanol"/>
+
+    <ResourceStatusIndicator identifier="surplusessentials" Hidden="true">
+      <Conditional resource="goods_essentials" condition="gt 45"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="512,256,128,128" color="243,162,50,255" origin="0,0"/>
+      <PriceMultiplier ItemTags="weldingfueltank,oxygentank,antibleeding1,antibloodloss1,antidama1,ethanol" Multiplier="0.75" IncreaseAvailability="true" />
+    </ResourceStatusIndicator>
+
+    <ResourceStatusIndicator identifier="shortageessentials" Hidden="true">
+      <Conditional resource="goods_essentials" condition="lt 5"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="512,256,128,128" color="243,162,50,255" origin="0,0"/>
+      <PriceMultiplier ItemTags="weldingfueltank,oxygentank,antibleeding1,antibloodloss1,antidama1,ethanol" Multiplier="5.0" />
+    </ResourceStatusIndicator>
+
+    <!-- Essentials aid: send essentials to adjacent outposts if there's excess, and the destination outpost is lacking. -->
+    <MissionTrigger missiontag="[faction]transportessentials" RequireSameFactionDestinationOutpost="true" probability="0.75" AllowedFactions="Coalition,Separatists"  MaxDistanceFromDestinationOutpost="3" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gte 10"/>
+      <Conditional resource="goods_essentials" condition="gte 40"/>
+      <Conditional resource="goods_essentials" CompareFromDestinationOutpost="true" condition="lt 10" />
+      <Conditional resource="wealth" CompareFromDestinationOutpost="true" condition="gt 5" />
+      <Generation resource="goods_essentials" LogTextTag="economylog.mission.goodsessentials_missiontransportessentials">
+        <Subtract constant="20"/>
+      </Generation>
+      <Generation resource="wealth" target="destination"  LogTextTag="economylog.mission.wealth_missiontransportessentials">
+        <Subtract constant="5"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="2"/>
+      </Generation>
+    </MissionTrigger>
+  </ItemResource>
+
+  <!-- high default so outposts acquired peacefully don't count as recently taken over, set to 0 when the outpost is taken by force -->
+  <SimpleResource identifier="timesincetakenover" defaultamount="100,100" Hidden="true" LocationTypes="playeroutpost">
+    <Generation>
+      <Add constant="1"/>
+    </Generation>
+  </SimpleResource>
+  
+  <SimpleResource identifier="initialboost" defaultamount="0,0" Hidden="true" LocationTypes="playeroutpost">
+    <Generation>
+      <Subtract constant="1"/>
+    </Generation>
+    <ResourceStatusIndicator identifier="hopefulstart">
+      <Conditional resource="initialboost" condition="gt 0"/>
+      <icon texture="Content/UI/MainIconsAtlas.png" sourcerect="384,640,128,128" color="170,194,147,255" origin="0,0"/>
+    </ResourceStatusIndicator>
+  </SimpleResource>
+
+  <ItemResource identifier="goods_research" defaultamount="0,0" itemratio="0.5" maxamount="50" LogAsResource="goods_research">
+    <Override locationtype="playeroutpost" maxamount="640" itemratio="1" />
+    <!-- Always show all items in playeroutposts -->
+    <Override locationtype="study" defaultamount="10,15" />
+    <Override locationtype="research" defaultamount="20,30" />
+    <Override locationtype="huskchurch" defaultamount="15,25" />
+    <Override locationtype="pirateoutpost" defaultamount="0,10" />   
+
+    <!-- Generate goods_research based on population, IF there is a researchstation. -->
+    <Generation LogTextTag="economylog.goodsproduction" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="researchstation" condition="gte 1"/>
+      <Conditional resource="goods_research" condition="lte 60"/>
+      <Add resource="productionquantity"/>
+    </Generation>
+
+    <ResourceStatusIndicator identifier="surplusresearch" Hidden="true">
+      <Conditional resource="goods_research" condition="gt 45"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="512,256,128,128" color="243,162,50,255" origin="0,0"/>
+      <PriceMultiplier ItemTags="unidentifiedgeneticmaterial,geneticmaterial,smallalienartifact,floraresearchitem,faunaresearchitem" Multiplier="0.75" IncreaseAvailability="true" />
+    </ResourceStatusIndicator>
+
+    <GeneratedItem item="unidentifiedgeneticmaterial" ratio="2"/>
+    <GeneratedItem item="geneticmaterial"/>
+    <GeneratedItem item="smallalienartifact"/>
+    <GeneratedItem item="floraresearchitem" ratio="3" /><!-- Mainly levelresource plants -->
+    <GeneratedItem item="faunaresearchitem" ratio="3"/><!-- Mainly creature loot -->
+
+    <MissionTrigger missiontag="[faction]transportresearch" RequireSameFactionDestinationOutpost="true" probability="0.3" AllowedFactions="Coalition,Separatists"  MaxDistanceFromDestinationOutpost="3" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gte 10"/>
+      <Conditional resource="goods_research" condition="gte 20"/>
+      <Conditional resource="goods_research" CompareFromDestinationOutpost="true" condition="lt 10" />
+      <Conditional resource="wealth" CompareFromDestinationOutpost="true" condition="gt 10" />
+      <Generation resource="goods_research" LogTextTag="economylog.mission.goodsresearch_missiontransportresearch">
+        <Subtract constant="20"/>
+      </Generation>
+      <Generation resource="wealth" target="destination" LogTextTag="economylog.mission.wealth_missiontransportresearch">
+        <Subtract constant="10"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="2"/>
+      </Generation>
+    </MissionTrigger>
+  </ItemResource>
+
+  <!-- If goods_mining is above this threshold, consider selling. -->
+  <VariableResource identifier="sellmininggoodsthreshold" hidden="true">
+    <Setter>
+      <Set constant="45"/>
+    </Setter>
+    <!-- If there's a mine present, we're okay to sell at 25 or below -->
+    <Setter>
+      <Conditional resource="mine" condition="gte 1"/>
+      <Subtract constant="20"/>
+    </Setter>
+  </VariableResource>
+  <!-- If goods_mining is below this threshold, consider buying. -->
+  <VariableResource identifier="buymininggoodsthreshold" hidden="true">
+    <Setter>
+      <Set constant="5"/>
+    </Setter>
+    <!-- If there's a mine present, we never buy ores -->
+    <Setter>
+      <Conditional resource="mine" condition="gte 1"/>
+      <Set constant="0"/>
+    </Setter>
+  </VariableResource>
+  <ItemResource identifier="goods_mining" defaultamount="0,4" maxamount="50" itemratio="0.5" LogAsResource="goods_mining">
+    <Override locationtype="playeroutpost" maxamount="640" itemratio="1" />
+    <!-- Always show all items in playeroutposts -->
+    <Override locationtype="construction" defaultamount="4,8" />
+    <Override locationtype="survey"  defaultamount="0,0" />
+    <Override locationtype="sinkingcircus" defaultamount="0,0" />
+    <Override locationtype="factory" defaultamount="10,18" />
+    <Override locationtype="mine" defaultamount="15,24" />
+    <Override locationtype="military" defaultamount="4,8" />
+    <Override locationtype="TutorialOutpost" defaultamount="1,2" />
+    <Override locationtype="pirateoutpost" defaultamount="0,10" />
+    <!-- don't allow these special locations to run out of mining goods (causes issues with goods_essentials generation) -->
+    <Override locationtype="uusi-turcu" defaultamount="15,18" minamount="2" />
+    <Override locationtype="newiapetus" defaultamount="15,18" minamount="2" />
+    
+    <!-- Generate goods_mining based on population, IF there is a mine. -->
+    <Generation LogTextTag="economylog.goodsproduction" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="mine" condition="gte 1"/>
+      <Add resource="productionquantity"/>
+    </Generation>
+    <!-- If there is no mine and few mining goods, generate small amounts-->
+    <Generation LogTextTag="economylog.passivewealthgeneration" DisabledOnLocationTypes="playeroutpost">
+      <Conditional resource="currentpopulation" condition="gte 1"/>
+      <Conditional resource="mine" condition="lt 1"/>
+      <Conditional resource="goods_mining" condition="lt 5"/>
+      <Add constant="0.2"/>
+    </Generation>
+
+    <ResourceStatusIndicator identifier="surplusmining" Hidden="true">
+      <Conditional resource="goods_research" condition="gt 45"/>
+      <icon texture="Content/UI/CommandUIAtlas.png" sourcerect="512,256,128,128" color="243,162,50,255" origin="0,0"/>
+      <PriceMultiplier ItemTags="cavernsore,ridgeore,plateauore,greatseaore,wastesore,alienore" Multiplier="0.75" IncreaseAvailability="true" />
+    </ResourceStatusIndicator>
+
+    <!-- caverns ores can generate in any biome - also works as a fallback in e.g. mods with biomes not listed here -->
+    <GeneratedItem item="cavernsore" />
+    <GeneratedItem item="ridgeore" biome="europanridge" />
+    <GeneratedItem item="plateauore" biome="theaphoticplateau" />
+    <GeneratedItem item="greatseaore" biome="thegreatsea" />
+    <GeneratedItem item="wastesore" biome="hydrothermalwastes" />
+    <GeneratedItem item="alienore" ratio="0.2" biome="hydrothermalwastes" />
+    <Allow item="ore" />
+    <Allow item="orematerial" />
+    <Allow item="alloymaterial" />
+
+    <!-- Sell goods: send goods to adjacent outposts if there's an excess that the neighbor outpost can use. -->
+    <MissionTrigger missiontag="[faction]transportore" RequireSameFactionDestinationOutpost="true" probability="0.3" AllowedFactions="Coalition,Separatists"  MaxDistanceFromDestinationOutpost="3" DisallowIfMissionsOfTypeInPath="Encounter">
+      <Conditional resource="currentpopulation" condition="gte 10"/>
+      <Conditional resource="goods_mining" condition="gte sellmininggoodsthreshold"/>
+      <Conditional resource="goods_mining" CompareFromDestinationOutpost="true" condition="lte buymininggoodsthreshold" CompareToDestinationOutpost="true"/>
+      <Conditional resource="wealth" CompareFromDestinationOutpost="true" condition="gt 5" />
+      <Generation resource="goods_mining" LogTextTag="economylog.mission.goodsmining_missiontransportore">
+        <Subtract constant="20"/>
+      </Generation>
+      <Generation resource="wealth" target="destination"  LogTextTag="economylog.mission.wealth_missiontransportore">
+        <Subtract constant="5"/>
+      </Generation>
+      <Generation resource="basepopulation" LogTextTag="economylog.mission.populationtocrew">
+        <Subtract constant="2"/>
+      </Generation>
+    </MissionTrigger>
+  </ItemResource>
+
+</Resources>
+</Override>

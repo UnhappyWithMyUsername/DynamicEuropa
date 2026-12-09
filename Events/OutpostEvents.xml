@@ -1798,6 +1798,7 @@
               <WaitAction time="1" />
               <Label name="tagcombatloop" />              
               <TriggerAction target1tag="player" target2tag="blockadehull" applytotarget1="trespasser_player" radius="10" disableincombat="false" disableiftargetincapacitated="false" waitforinteraction="false" />
+              <!-- TODO: NEXTUPDATE tag play as Iscriminal="true" instead of combataction? -->
               <CombatAction combatmode="Offensive" npctag="securitynpc" enemytag="trespasser_player" isinstigator="false" witnessreaction="retreat" cooldown="10" AbandonOnReset="false" />
               <WaitAction time="5" />
               <ClearTagAction tag="trespasser_player" />
@@ -1813,6 +1814,48 @@
     /////////////////// BANDIT EVENTS ////////////////
     /////////////////// BANDIT EVENTS //////////////// -->
     
+    
+    
+    <!-- WIP give extra reputation for purchasing items from pirates, probably not the best way to do it, I'd like this to repeat for every purchase but CheckPurchasedItemsAction "sticks" -->
+    <!-- <ScriptedEvent identifier="buyingfrompirates">
+      <TagAction criteria="player" tag="player" />
+      <TagAction criteria="humanprefabidentifier:merchantoutpost" tag="piratemerchant" ContinueIfNoTargetsFound="true" />
+      <TagAction criteria="humanprefabidentifier:merchantmedical" tag="piratemerchant" ContinueIfNoTargetsFound="true" />
+      <TagAction criteria="humanprefabidentifier:merchantarmory" tag="piratemerchant" ContinueIfNoTargetsFound="true" />
+      <Label name="checkboughtitem" />
+      <CheckPurchasedItemsAction itemtag="weapon" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <CheckPurchasedItemsAction itemtag="ammobox" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <CheckPurchasedItemsAction itemtag="handheldammo" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <CheckPurchasedItemsAction itemtag="medical" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <CheckPurchasedItemsAction itemtag="chem" mincount="1" TransactionType="purchased" >
+        <Success>
+          <GoTo name="purchaseditem" />
+        </Success>
+      </CheckPurchasedItemsAction>
+      <WaitAction time="0.5" />
+      <GoTo name="checkboughtitem" />
+      <Label name="purchaseditem" />
+      <ReputationAction increase="2" identifier="bandits" targettype="Faction" />
+      <TriggerAction target1tag="piratemerchant" target2tag="player" applytotarget1="boughtmerchant" radius="300" waitforinteraction="false" />
+      <ForceSayAction message="Pleasure doin' business with ya!" SayInRadio="false" TargetTag="boughtmerchant" />
+    </ScriptedEvent> -->
+    
     <!-- "Pirate toll" 
     When entering a pirate outpost, you have to pay a toll to get in. There are multiple options:
     -Paying the toll gives access for a high cost.
@@ -1821,7 +1864,7 @@
     
     If you have >20 coalition reputation, the costs are increased.
     If you have >60 coalition reputation, the pirates wont let you in. 
-    If you have <-13 bandit reputation (hostile), this doesnt trigger. -->
+    If you have <-50 bandit reputation (hostile), this doesnt trigger. -->
     <ScriptedEvent identifier="pirateoutpostevent">
       <TagAction criteria="player" tag="player" ContinueIfNoTargetsFound="true" />
       <TagAction criteria="speciesname:Human" submarinetype="Outpost" team="FriendlyNPC" tag="piratenpc" ContinueIfNoTargetsFound="true" />
@@ -1831,7 +1874,7 @@
       <TagAction criteria="itemtag:piratechair" tag="piratechair" ContinueIfNoTargetsFound="true" />
       <NPCChangeTeamAction npctag="piratenpc" teamtag="FriendlyNPC" />
       <WaitAction time="1" />
-      <CheckReputationAction targettype="faction" identifier="bandits" condition="gte -12">
+      <CheckReputationAction targettype="faction" identifier="bandits" condition="gte -60">
         <!-- Must have over -12 pirate rep, if under pirates are hostile and event doesnt trigger -->
         <Success>
           <TriggerEventAction identifier="piratecheckfordead" />
@@ -1877,7 +1920,7 @@
                   <CheckMoneyAction Amount="1000">
                     <Success>
                       <MoneyAction amount="-1000" />
-                      <ReputationAction targettype="Faction" identifier="bandits"  increase="5" />
+                      <ReputationAction targettype="Faction" identifier="bandits"  increase="10" />
                       <ConversationAction text="eventtext.piratesecurityofficer.highrep.paytoll.success" targettag="pso_trig_player" eventsprite="piratehaven" />
                       <SetDataAction identifier="piratehavenunlocked" value="1" />
                       <StatusEffectAction targettag="pirateentrance">
@@ -1890,7 +1933,7 @@
                             <Success>
                               <MoneyAction amount="-1000" />
                               <ReputationAction targettype="Faction" identifier="coalition" increase="-20" />
-                              <ReputationAction targettype="Faction" identifier="bandits"  increase="5" />
+                              <ReputationAction targettype="Faction" identifier="bandits"  increase="10" />
                               <ConversationAction text="eventtext.piratesecurityofficer.highrep.paytoll.success.extra.reputation.buy.success" targettag="pso_trig_player" />
                               <ClearTagAction tag="pso_trig_player" />
                             </Success>
@@ -2021,7 +2064,7 @@
                 <!-- insult, NPC attacks, lose reputation -->
                 <Option text="eventtext.piratesecurityofficer.toll.option.insult" endconversation="true">
                   <ForceSayAction message="eventtext.generic.insults" SayInRadio="false" TargetTag="pso_trig_player" />
-                  <ReputationAction targettype="Faction" identifier="bandits" increase="-2" />
+                  <ReputationAction targettype="Faction" identifier="bandits" increase="-10" />
                   <ForceSayAction message="eventtext.piratesecurityofficer.toll.option.insult.answer" SayInRadio="false" TargetTag="guard" />
                   <GoTo name="attack" />
                 </Option>
@@ -2043,15 +2086,15 @@
                             <StatusEffect target="This" State="true" setvalue="true" disabledeltatime="true" />
                           </StatusEffectAction>
                           <ReputationAction targettype="Faction" identifier="coalition" increase="-5" />
-                          <ReputationAction targettype="Faction" identifier="bandits"  increase="5" />
+                          <ReputationAction targettype="Faction" identifier="bandits"  increase="10" />
                           <ConversationAction text="eventtext.piratesecurityofficer.lowrep.paytoll.success.extra.reputation" targettag="pso_trig_player">
                             <!-- Option to pay extra to lower your coalition reputation, but increase bandit reputation -->
                             <Option text="eventtext.piratesecurityofficer.lowrep.paytoll.success.extra.reputation.buy">
                               <CheckMoneyAction Amount="1000">
                                 <Success>
                                   <MoneyAction amount="-1000" />
-                                  <ReputationAction targettype="Faction" identifier="coalition" increase="-20" />
-                                  <ReputationAction targettype="Faction" identifier="bandits"  increase="5" />
+                                  <ReputationAction targettype="Faction" identifier="coalition" increase="-10" />
+                                  <ReputationAction targettype="Faction" identifier="bandits"  increase="10" />
                                   <ConversationAction text="eventtext.piratesecurityofficer.lowrep.paytoll.success.extra.reputation.buy.success" targettag="pso_trig_player" />
                                   <ClearTagAction tag="pso_trig_player" />
                                 </Success>
@@ -2125,7 +2168,7 @@
                     <!-- insult, NPC attacks, lose reputation -->
                     <Option text="eventtext.piratesecurityofficer.toll.option.insult" endconversation="true">
                       <ForceSayAction message="eventtext.generic.insults" SayInRadio="false" TargetTag="pso_trig_player" />
-                      <ReputationAction targettype="Faction" identifier="bandits" increase="-2" />
+                      <ReputationAction targettype="Faction" identifier="bandits" increase="-10" />
                       <ForceSayAction message="eventtext.piratesecurityofficer.toll.option.insult.answer" SayInRadio="false" TargetTag="guard" />
                       <Label name="attack" />
                       <WaitAction time="2" />
@@ -2286,7 +2329,7 @@
     <!-- spawns one exosuit pirate in armory if hostile reputation (includes high coalition rep) -->
     <ScriptedEvent identifier="spawnexopiratelowrep_bandits">
       <TagAction criteria="player" tag="player" />
-      <CheckReputationAction TargetType="Faction" identifier="bandits" condition="lte -13">
+      <CheckReputationAction TargetType="Faction" identifier="bandits" condition="lte -60">
         <Success>
           <SpawnAction NPCSetIdentifier="pirate_npcs" NPCIdentifier="pirateannihilator" teamid="Team2" SpawnLocation="Outpost" targetmoduletags="ArmoryPirate" spawnpointtag="pirateexosuit" TargetTag="extrapirate" />
         </Success>
@@ -2540,7 +2583,7 @@
         <Failure>
         </Failure>
         <Success>
-          <CheckReputationAction targettype="faction" identifier="bandits" condition="lt -5">
+          <CheckReputationAction targettype="faction" identifier="bandits" condition="lt -15">
             <Success>
               <TagAction criteria="hullname:airlock" tag="airlock" submarinetype="Player" />
               <TagAction criteria="hullname:airlock" tag="airlock" submarinetype="Outpost" />
@@ -2732,7 +2775,7 @@
                       <Remove />
                     </StatusEffect>
                   </StatusEffectAction>
-                  <ReputationAction increase="3" identifier="bandits" targettype="Faction" />
+                  <ReputationAction increase="5" identifier="bandits" targettype="Faction" />
                   <MoneyAction amount="500" targettag="deliverer_player" />
                   <SetDataAction identifier="pantytheftnorepeat" value="1" />
                   <ConversationAction targettag="deliverer_player" text="eventtext.pantytheft.clothesdelivered" dialogtype="Small" endconversation="true" eventsprite="bandittalk" />
@@ -2835,7 +2878,7 @@
                           <NPCChangeTeamAction npctag="thief" teamtag="FriendlyNPC" />                          
                           <WaitAction time="3" />
                           <TriggerAction target1tag="triggerer_player" target2tag="thief" waitforinteraction="true" />
-                          <ReputationAction increase="3" identifier="bandits" targettype="Faction" />
+                          <ReputationAction increase="5" identifier="bandits" targettype="Faction" />
                           <MoneyAction amount="200" targettag="triggerer_player" />
                           <SetDataAction identifier="vendingsmashingnorepeat" value="1" />
                           <ConversationAction targettag="triggerer_player" text="eventtext.vendingsmashing.yourshare" dialogtype="Small" endconversation="true" eventsprite="bandittalk" />
@@ -2933,7 +2976,7 @@
                             </Failure>
                           </CheckItemAction>
                           <TriggerAction target1tag="triggerer_player" target2tag="mafioso" waitforinteraction="true" />
-                          <ReputationAction increase="2" identifier="bandits" targettype="Faction" />
+                          <ReputationAction increase="5" identifier="bandits" targettype="Faction" />
                           <MoneyAction amount="500" targettag="triggerer_player" />
                           <SetDataAction identifier="duckcorleonenorepeat" value="1" />
                           <ConversationAction targettag="triggerer_player" text="eventtext.duckcorleone.pleased" dialogtype="Small" endconversation="true" eventsprite="MysteryMan2" />
@@ -2941,7 +2984,7 @@
                       </CheckItemAction >
                     </Option>
                     <Option text="eventtext.generic.refuse">
-                      <ReputationAction increase="-1" identifier="bandits" targettype="Faction" />
+                      <ReputationAction increase="-2" identifier="bandits" targettype="Faction" />
                       <ConversationAction targettag="triggerer_player" text="eventtext.duckcorleone.unfortunate" endeventifinterrupted="false" dialogtype="Small" endconversation="true" eventsprite="MysteryMan2" />
                       <Goto name="end" />
                     </Option>
