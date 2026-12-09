@@ -1691,7 +1691,8 @@ pirateoutpost
     <Override locationtype="pirateoutpost" defaultamount="0,10" />   
 
     <!-- Generate goods_research based on population, IF there is a researchstation. -->
-    <Generation LogTextTag="economylog.goodsproduction" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost">
+    <Generation LogTextTag="economylog.goodsproduction" RelatedResource="productionmodifier" 
+    DisabledOnLocationTypes="playeroutpost,outpost,settlement,colony,clinic,hospital,camp,base,military,hydroponics,factory,shipyard,mining,survey,construction,sinkingcircus,pirateoutpost" >
       <Conditional resource="currentpopulation" condition="gte 1"/>
       <Conditional resource="researchstation" condition="gte 1"/>
       <Conditional resource="goods_research" condition="lte 60"/>
