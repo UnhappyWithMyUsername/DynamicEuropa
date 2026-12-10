@@ -109,6 +109,7 @@
    <!-- "Stowaway 2", functional version of the unused vanilla event
    NPC hides in one of your lockers, can join your crew. Sometimes it's a clown -->
     <ScriptedEvent identifier="stowaway22" commonness="50" >
+      <Icon texture="Content/UI/MissionIcons.png" sourcerect="0,0,256,256" color="200,100,100,255" />
       <!-- requires a cargo mission. note: not all cargo missions are tagged "cargo" -->
       <CheckMissionAction missiontag="cargo" Type="Current">
         <Success>
@@ -207,19 +208,18 @@
       <OnRoundEndAction>
         <CheckDataAction identifier="stowaway2_complete" condition="eq 2">
           <Success>
-            <!-- TODO: reenable the state action when barodevs fix https://github.com/FakeFishGames/Barotrauma/discussions/16160 -->
             <CheckConditionalAction targettag="Stowaway" IsDead="False">
               <Success>
                 <GiveExpAction targettag="player" amount="200" />
                 <EventLogAction targettag="player" id="success" text="EventDescription.stowaway2.Success" />
                 <EventObjectiveAction targettag="player" type="remove" id="EventObjective.stowaway2.escort" />
                 <ReputationAction targettype="Location" increase="2" />
-                <!-- <SetTraitorEventStateAction state="Completed" /> -->
+                <SetEventStateAction state="Completed" />
               </Success>
               <Failure>
                 <EventLogAction targettag="player" id="failure" text="EventDescription.stowaway2.Failure" />
                 <EventObjectiveAction targettag="player" type="remove" id="EventObjective.stowaway2.escort" />
-                <!-- <SetTraitorEventStateAction state="Failed" /> -->
+                <SetEventStateAction state="Failed" />
               </Failure>
             </CheckConditionalAction>
           </Success>
