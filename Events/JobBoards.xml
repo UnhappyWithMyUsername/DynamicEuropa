@@ -27,10 +27,43 @@
   -arrest bandit in abandonedoutpost (might conflict?)
   -trigger ruin/wreck locator 
   
-  -->
+  -->  
   
-  
-  <EventPrefabs>
+  <EventPrefabs>  
+    <!-- Rudimentary job board template, with icon and objective -->
+    <ScriptedEvent identifier="examplejob" commonness="50" >
+      <Icon texture="%ModDir%/UI/MissionIcons.png" sourcerect="512,0,256,256" color="125,125,40,255" />
+      <EventLogAction targettag="player" id="initialinfo" text="EventDescription.jobboard.examplejob" />
+      <EventObjectiveAction targettag="player" type="add" id="EventObjective.jobboard.examplejob.objective" />
+      
+        <!-- Rewards -->
+        <GiveExpAction targettag="jobplayer" amount="200" />
+        <MoneyAction targettag="jobplayer" amount="200" />
+        <ReputationAction targettype="Location" increase="1" />
+
+      <!-- Check on round end?  -->
+      <OnRoundEndAction>
+        <CheckDataAction identifier="stowaway2_complete" condition="eq 2">
+          <Success>
+            <CheckConditionalAction targettag="Stowaway" IsDead="False">
+              <Success>
+                <!-- Mark as succeeded -->
+                <EventLogAction targettag="player" id="success" text="EventDescription.jobboard.examplejob.Success" />
+                <EventObjectiveAction targettag="player" type="remove" id="EventObjective.jobboard.examplejob.objective" />
+                <SetEventStateAction state="Completed" />
+              </Success>
+              <Failure>
+                <!-- Mark as failled -->
+                <EventLogAction targettag="player" id="failure" text="EventDescription.jobboard.examplejob.Failure" />
+                <EventObjectiveAction targettag="player" type="remove" id="EventObjective.jobboard.examplejob.objective" />
+                <SetEventStateAction state="Failed" />
+              </Failure>
+            </CheckConditionalAction>
+          </Success>
+        </CheckDataAction>
+      </OnRoundEndAction>
+    </ScriptedEvent>
+    
     <!-- Legacy Job Board: Provides all options regardless of your current location type. -->
     <ScriptedEvent identifier="jobboardde" commonness="100">
       <WaitAction time="1" />
