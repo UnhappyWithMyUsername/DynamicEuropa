@@ -65,7 +65,8 @@ pirateoutpost
     <Override locationtype="uusi-turcu" minamount="40" />
     <Override locationtype="newiapetus" minamount="50" />
     <!-- Generate some wealth passively over time to avoid global bankrupcy, with wealth favoring high-population places-->
-    <Generation LogTextTag="economylog.passivewealthgeneration" DisabledOnLocationTypes="playeroutpost">
+    <Generation LogTextTag="economylog.passivewealthgeneration" 
+    DisabledOnLocationTypes="playeroutpost,survey">
       <Conditional resource="wealth" condition="lt 100"/>
       <Conditional resource="basepopulation" condition="gt 0"/>
       <Add resource="wealthgeneration"/>
@@ -231,8 +232,8 @@ pirateoutpost
       <Conditional resource="happiness" condition="gt 20"/>
       <Add constant="1"/>
     </Generation>
-    <!-- 50% chance of a population decreasing if there's overcrowdedness (=less bunks that there's people). Disabled on playeroutpost, we apply happiness penalties instead -->
-    <Generation probability="0.5" LogTextTag="economylog.populationmigrationovercrowded" DisabledOnLocationTypes="playeroutpost">
+    <!-- 25% chance of a population decreasing if there's overcrowdedness (=less bunks that there's people). Disabled on playeroutpost, we apply happiness penalties instead -->
+    <Generation probability="0.25" LogTextTag="economylog.populationmigrationovercrowded" DisabledOnLocationTypes="playeroutpost">
       <Conditional resource="basepopulation" condition="gt 0"/>
       <Conditional HasResourceStatusIndicator="overcrowded" />
       <Subtract constant="1"/>
@@ -243,8 +244,8 @@ pirateoutpost
       <Conditional resource="basepopulation" condition="gt 0"/>
       <Subtract constant="1"/>
     </Generation>
-    <!-- population starts decreasing when there's no essentials, due to injuries, accidents etc. 30% chance of losing one inhabitant every other world step -->
-    <Generation interval="2" probability="0.5" LogTextTag="economylog.populationnoessentials">
+    <!-- population starts decreasing when there's no essentials, due to injuries, accidents etc. 25% chance of losing one inhabitant every other world step -->
+    <Generation interval="2" probability="0.25" LogTextTag="economylog.populationnoessentials">
       <Conditional resource="goods_essentials" condition="lt 2"/>
       <Conditional resource="basepopulation" condition="gt 0"/>
       <Subtract constant="1"/>
@@ -389,6 +390,8 @@ pirateoutpost
     FACILITIES 
   ########################################
   -->
+  
+  <!-- add some minamount so I don't have to spam beds and bunk modules everywhere -->
   <FacilityResource identifier="bunks" simulatedvalue="16" maxamount="20">
     <Icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="64,448,64,64" tile="false" maintainaspectratio="true"/>
     <Override locationtype="uusi-turcu" simulatedvalue="26" maxamount="40" />
@@ -414,39 +417,48 @@ pirateoutpost
     <Override locationtype="factory" simulatedvalue="12" minamount="12" maxamount="30" />
     <Override locationtype="shipyard" simulatedvalue="12" minamount="12" maxamount="30" />
     <Override locationtype="sinkingcircus" minamount="10" hidden="true" />
-    
-    
+        
     <Item tag="bunklarge" ratio="2"/>
     <Item tag="bunksingle" ratio="1"/>
+    
     <ResourceStatusIndicator identifier="overcrowded">
       <Conditional resource="bunks" condition="lt currentpopulation"/>
       <icon texture="%ModDir:home_and_harbor%/Content/UI/DLCIconAtlas.png" sourcerect="256,0,128,128" color="195,136,60,255" origin="0,0"/>
     </ResourceStatusIndicator>
   </FacilityResource>
+  
   <FacilityResource identifier="ethanolpowergenerator" hidden="true" simulatedvalue="0">
     <Item tag="ethanolpowergenerator" ratio="1" />
   </FacilityResource>
+  
   <FacilityResource identifier="reactor" simulatedvalue="1">
     <Item tag="reactor" ratio="1" />
   </FacilityResource>
+  
   <FacilityResource identifier="oxygengenerator" hidden="true" simulatedvalue="1">
     <Item tag="oxygengenerator" ratio="1" />
   </FacilityResource>
+  
   <FacilityResource identifier="oxygendispenser" hidden="true" simulatedvalue="0">
     <Item tag="oxygendispenser" ratio="1" />
   </FacilityResource>
+  
   <FacilityResource identifier="intakevent" hidden="true" simulatedvalue="1">
     <Item tag="intakevent" ratio="1" />
   </FacilityResource>
+  
   <FacilityResource identifier="oxygenplant" hidden="true" simulatedvalue="1">
     <Item tag="oxygenplant" ratio="1" />
   </FacilityResource>
+  
   <FacilityResource identifier="growlight" hidden="true" simulatedvalue="2">
     <Item tag="growlight" ratio="1" />
   </FacilityResource>
+  
   <FacilityResource identifier="oxygentanks" hidden="true" simulatedvalue="8">
     <Item tag="oxygensource" ratio="1" />
   </FacilityResource>
+  
   <!-- Only used for events -->
   <FacilityResource identifier="opiates" hidden="true" simulatedvalue="8">
     <Item tag="opiate" ratio="1" />
@@ -454,20 +466,39 @@ pirateoutpost
   
   <!-- Regular outposts generally have 2 planters and 1 large planter. That makes for a value of 1+1+4 = 6-->
   <FacilityResource identifier="planter" hidden="true" simulatedvalue="6">
+    <Override locationtype="buddingoutpost" simulatedvalue="1" />
+    <Override locationtype="outpost" simulatedvalue="2" />
+    <Override locationtype="settlement" simulatedvalue="6" />
+    <Override locationtype="colony" simulatedvalue="10" />
     <Override locationtype="city" simulatedvalue="20" />
+    <Override locationtype="hydroponics" simulatedvalue="14" />
     <Override locationtype="uusi-turcu" simulatedvalue="24" />
     <Override locationtype="newiapetus" simulatedvalue="24" />
+    <Override locationtype="clinic" simulatedvalue="2" />
+    <Override locationtype="hospital" simulatedvalue="2" />
+    <Override locationtype="survey" simulatedvalue="4" />
+    <Override locationtype="research" simulatedvalue="4" />
+    <Override locationtype="camp" simulatedvalue="0" />
+    <Override locationtype="base" simulatedvalue="0" />
     <Override locationtype="military" simulatedvalue="0" />
+    <Override locationtype="blockade" simulatedvalue="0" />
+    <Override locationtype="factory" simulatedvalue="0" />
+    <Override locationtype="shipyard" simulatedvalue="0" />
     <Override locationtype="mine" simulatedvalue="0" />
-    <Override locationtype="buddingoutpost" simulatedvalue="1" />
+    <Override locationtype="survey" simulatedvalue="0" />
+    <Override locationtype="huskchurch" simulatedvalue="6" />
+    <Override locationtype="sinkingcircus" simulatedvalue="2" />
+    <Override locationtype="pirateoutpost" simulatedvalue="0" />
     <Item tag="planter" ratio="1" />
-    <Item tag="largeplanter" ratio="3" /><!-- should get added on top of 'planter', for a ratio of 4 total, as largeplanters have both 'planter' and 'large planter' tag. -->
+    <Item tag="largeplanter" ratio="3" />
+    <!-- should get added on top of 'planter', for a ratio of 4 total, as largeplanters have both 'planter' and 'large planter' tag. -->
   </FacilityResource>
   
   <SimpleResource identifier="weaponproductionfacility" hidden="true" defaultamount="0,0" simulatedvalue="0">
     <Override locationtype="military" simulatedvalue="1" defaultamount="1,1" minamount="1" />
     <Override locationtype="factory" simulatedvalue="1" defaultamount="1,1" minamount="1" />
     <Override locationtype="city" simulatedvalue="1" defaultamount="1,1" minamount="1" />
+    <Override locationtype="pirateoutpost" simulatedvalue="1" defaultamount="1,1" minamount="1" />
     <Override locationtype="uusi-turcu" simulatedvalue="1" defaultamount="1,1" minamount="1" />
     <Override locationtype="newiapetus" simulatedvalue="1" defaultamount="1,1" minamount="1" />
   </SimpleResource>
@@ -718,8 +749,7 @@ pirateoutpost
   </ItemResource>
 
   <ItemResource identifier="creaturefood" defaultamount="0,0" itemratio="1" Hidden="true">  
-    <Override locationtype="hydroponics" defaultamount="2,4" />
-    
+    <Override locationtype="hydroponics" defaultamount="2,4" />    
     <GeneratedItem item="compactedmeatchunk" ratio="0.5"/>
     <GeneratedItem item="food" ratio="0.5"/> <!-- Pet food -->
   </ItemResource>
@@ -758,7 +788,8 @@ pirateoutpost
     <Override locationtype="TutorialOutpost" defaultamount="3,4" />
 
     <!-- Ensure every outpost at least generates some food (through fishing at a flat rate) -->
-    <Generation LogTextTag="economylog.foodproducedbyfishing" DisabledOnLocationTypes="playeroutpost">
+    <Generation LogTextTag="economylog.foodproducedbyfishing" 
+    DisabledOnLocationTypes="playeroutpost,outpost,camp,clinic,study,hydroponics,mining,survey,construction" >
       <Conditional resource="currentpopulation" condition="gt 0"/>
       <Conditional resource="food" condition="lt 50"/>
       <Add constant="2" />
@@ -907,7 +938,9 @@ pirateoutpost
       <Add resource="militaryproduction"/>
     </Generation>
     <!-- Generate goods_military based on population, if there is no weaponproductionfacility.-->
-    <Generation LogTextTag="economylog.goodsproduction_frommininggoods" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost" TakeFromOtherResource="goods_mining" TakeFromOtherResourceRatio="0.25">
+    <Generation LogTextTag="economylog.goodsproduction_frommininggoods" RelatedResource="productionmodifier" 
+    DisabledOnLocationTypes="playeroutpost,outpost,clinic,hospital,study,research,hydroponics,mining,survey,construction,sinkingcircus,huskchurch" 
+    TakeFromOtherResource="goods_mining" TakeFromOtherResourceRatio="0.25">
       <Conditional resource="currentpopulation" condition="gte 1"/>
       <Conditional resource="weaponproductionfacility" condition="lt 1"/>
       <Conditional resource="wantstogeneratemilitarysupplies" condition="gte 1"/>
@@ -1654,7 +1687,8 @@ pirateoutpost
     <Override locationtype="pirateoutpost" defaultamount="0,10" />   
 
     <!-- Generate goods_research based on population, IF there is a researchstation. -->
-    <Generation LogTextTag="economylog.goodsproduction" RelatedResource="productionmodifier" DisabledOnLocationTypes="playeroutpost">
+    <Generation LogTextTag="economylog.goodsproduction" RelatedResource="productionmodifier" 
+    DisabledOnLocationTypes="playeroutpost,outpost,settlement,colony,clinic,hospital,camp,base,military,hydroponics,factory,shipyard,mining,survey,construction,sinkingcircus,pirateoutpost" >
       <Conditional resource="currentpopulation" condition="gte 1"/>
       <Conditional resource="researchstation" condition="gte 1"/>
       <Conditional resource="goods_research" condition="lte 60"/>
@@ -1688,6 +1722,13 @@ pirateoutpost
         <Subtract constant="2"/>
       </Generation>
     </MissionTrigger>
+    
+    <!-- TODO: prototype for triggering fractal attacks in Barotraumatic - needs a dud mission to not throw error in DE -->
+    <!-- <MissionTrigger missiontag="defendplayeroutpost_fractals" RequireDestinationPlayerOutpost="true" probability="0.025" RequireEnteringLocation="true" MaxDistanceFromDestinationOutpost="0" DifficultyBasedOnFurthestExploredLevel="true">
+      <Conditional resource="goods_research" condition="gt 6"/>
+      <Conditional resource="nestmissioncooldown" condition="lte 0"/>
+      <Conditional resource="nestdanger" condition="lt 3"/>
+    </MissionTrigger>  -->   
   </ItemResource>
 
   <!-- If goods_mining is above this threshold, consider selling. -->
@@ -1734,7 +1775,8 @@ pirateoutpost
       <Add resource="productionquantity"/>
     </Generation>
     <!-- If there is no mine and few mining goods, generate small amounts-->
-    <Generation LogTextTag="economylog.passivewealthgeneration" DisabledOnLocationTypes="playeroutpost">
+    <Generation LogTextTag="economylog.passivewealthgeneration" 
+    DisabledOnLocationTypes="playeroutpost,outpost,clinic,hospital,camp,base,military,blockade,hydroponics,shipyard,survey,construction,sinkingcircus,pirateoutpost" >
       <Conditional resource="currentpopulation" condition="gte 1"/>
       <Conditional resource="mine" condition="lt 1"/>
       <Conditional resource="goods_mining" condition="lt 5"/>
