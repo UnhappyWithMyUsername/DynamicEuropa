@@ -652,34 +652,32 @@
               </Failure>
             </CheckDataAction>
           </Success>
+        </CheckDataAction>
+        <CheckDataAction identifier="canclaimforseparatists" condition="true">
+          <Success>
+            <!-- friendly with separatists, not with coalition-->
+            <ConversationAction text="EventText.outpostclaimable_basic.asktoclaim" eventsprite="NoticeBoard">
+              <Option text="EventText.outpostclaimable_basic.o1" endconversation="true">
+                <GoTo name="claimforplayer" />
+              </Option>
+              <Option text="EventText.outpostclaimable_basic.claimforseparatists" endconversation="true">
+                <GoTo name="claimforseparatists" />
+              </Option>
+              <Option text="EventText.outpostclaimable_basic.o2" endconversation="true">
+                <GoTo name="end" />
+              </Option>
+            </ConversationAction>
+          </Success>
           <Failure>
-            <CheckDataAction identifier="canclaimforseparatists" condition="true">
-              <Success>
-                <!-- friendly with separatists, not with coalition-->
-                <ConversationAction text="EventText.outpostclaimable_basic.asktoclaim" eventsprite="NoticeBoard">
-                  <Option text="EventText.outpostclaimable_basic.o1" endconversation="true">
-                    <GoTo name="claimforplayer" />
-                  </Option>
-                  <Option text="EventText.outpostclaimable_basic.claimforseparatists" endconversation="true">
-                    <GoTo name="claimforseparatists" />
-                  </Option>
-                  <Option text="EventText.outpostclaimable_basic.o2" endconversation="true">
-                    <GoTo name="end" />
-                  </Option>
-                </ConversationAction>
-              </Success>
-              <Failure>
-                <!-- not friendly with either faction -->
-                <ConversationAction text="EventText.outpostclaimable_basic.asktoclaim" eventsprite="NoticeBoard">
-                  <Option text="EventText.outpostclaimable_basic.o1" endconversation="true">
-                    <GoTo name="claimforplayer" />
-                  </Option>
-                  <Option text="EventText.outpostclaimable_basic.o2" endconversation="true">
-                    <GoTo name="end" />
-                  </Option>
-                </ConversationAction>
-              </Failure>
-            </CheckDataAction>
+            <!-- not friendly with either faction -->
+            <ConversationAction text="EventText.outpostclaimable_basic.asktoclaim" eventsprite="NoticeBoard">
+              <Option text="EventText.outpostclaimable_basic.o1" endconversation="true">
+                <GoTo name="claimforplayer" />
+              </Option>
+              <Option text="EventText.outpostclaimable_basic.o2" endconversation="true">
+                <GoTo name="end" />
+              </Option>
+            </ConversationAction>
           </Failure>
         </CheckDataAction>
 
