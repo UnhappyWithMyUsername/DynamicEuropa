@@ -16,7 +16,11 @@
           <EventTarget eventidentifier="nuclearbombexplosion" tag="alivecharacter" />
         </StatusEffect>
       </StatusEffectAction>
-      <TagAction criteria="eventtag:alivecharacter" submarinetype="Outpost" tag="killthis" />
+      <StatusEffectAction targettag="egg">
+        <StatusEffect target="This" condition="0.0" setvalue="true" />
+      </StatusEffectAction>
+      <!-- put this after blowing up eggs in case no player found -->
+      <TagAction criteria="eventtag:alivecharacter" submarinetype="Outpost" tag="killthis" ContinueIfNoTargetsFound="true"/>
       <!-- apply a ton of radiation to kill things -->
       <StatusEffectAction targettag="killthis">
         <StatusEffect target="This" targetlimbs="Torso,Head,LeftLeg,RightLeg,LeftArm,RightArm,Tail" disabledeltatime="true">
@@ -25,9 +29,6 @@
           <Affliction identifier="blunttrauma" strength="4" MultiplyByMaxVitality="true"/>
           <Affliction identifier="radiationsickness" strength="200" penetration="0.5" MultiplyByMaxVitality="true"/>
         </StatusEffect>
-      </StatusEffectAction>
-      <StatusEffectAction targettag="egg">
-        <StatusEffect target="This" condition="0.0" setvalue="true" />
       </StatusEffectAction>
       <WaitAction time="10" />
     </ScriptedEvent>
