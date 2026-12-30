@@ -1528,8 +1528,13 @@
     
     <!-- Prototype of an event that spawns enemies outside in lair levels
          spawns up to X spawnwaves, uses RNG to delay said waves 
-         TODO: should I just use a hidden outpost attack mission instead that triggers at the same time as main one? is it even possible? -->
+         -->
     <ScriptedEvent identifier="laircrawlersoutside">
+      <SetDataAction identifier="waveinprogress" operation="Set" value="0" />
+      <SetDataAction identifier="spawnwaves" operation="Set" value="0" />
+      <TagAction criteria="player" tag="player" />
+      <TagAction criteria="itemtag:laircore" tag="laircore" submarinetype="Outpost" />
+      <TriggerAction target1tag="player" target2tag="laircore" radius="800" />
       <WaitAction time="5" />
       <Label name="loop" />
       <CheckDataAction identifier="spawnwaves" condition="lt 5">
@@ -1538,11 +1543,22 @@
             <Success>
               <CheckDataAction identifier="waveinprogress" condition="neq 1">
                 <Success>
-                  <SpawnAction speciesname="crawler" amount="1" SpawnLocation="OutsideOutpost" offset="3000" AllowInPlayerView="False" />
-                  <SpawnAction speciesname="crawler_hatchling" amount="2" SpawnLocation="OutsideOutpost" offset="3000" AllowInPlayerView="False" />
+                  <SpawnAction speciesname="crawler" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                  <SpawnAction speciesname="crawler_hatchling" amount="2" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                  <!-- extra spawns for higher difficulty/waves -->
+                  <CheckDifficultyAction MinDifficulty="30">
+                    <Success>
+                      <SpawnAction speciesname="crawler_large" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                    </Success>
+                  </CheckDifficultyAction>
+                  <CheckDataAction identifier="spawnwaves" condition="gt 1">
+                    <Success>
+                      <SpawnAction speciesname="crawler" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                    </Success>                  
+                  </CheckDataAction>
                   <SetDataAction identifier="waveinprogress" operation="Set" value="1" />
                   <SetDataAction identifier="spawnwaves" operation="Add" value="1" />
-                  <WaitAction time="60" />
+                  <WaitAction time="30" />
                   <Goto name="preloop" />
                 </Success>          
                 <Failure>
@@ -1558,17 +1574,109 @@
               <Goto name="loop" MaxTimes="3"/>
             </Failure>
           </RNGAction>
-        </Success>          
-        <Failure>
-          <!-- end event -->
-        </Failure>
+        </Success>
       </CheckDataAction>
-      <OnRoundEndAction>
-        <SetDataAction identifier="waveinprogress" operation="Set" value="0" />
-        <SetDataAction identifier="spawnwaves" operation="Set" value="0" />
-      </OnRoundEndAction>
     </ScriptedEvent>    
-   
+
+    <ScriptedEvent identifier="lairmudraptorsoutside">
+      <SetDataAction identifier="waveinprogress" operation="Set" value="0" />
+      <SetDataAction identifier="spawnwaves" operation="Set" value="0" />
+      <TagAction criteria="player" tag="player" />
+      <TagAction criteria="itemtag:laircore" tag="laircore" submarinetype="Outpost" />
+      <TriggerAction target1tag="player" target2tag="laircore" radius="800" />
+      <WaitAction time="5" />
+      <Label name="loop" />
+      <CheckDataAction identifier="spawnwaves" condition="lt 5">
+        <Success>
+          <RNGAction chance="0.50"> 
+            <Success>
+              <CheckDataAction identifier="waveinprogress" condition="neq 1">
+                <Success>
+                  <SpawnAction speciesname="mudraptor_unarmored" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                  <SpawnAction speciesname="mudraptor_hatchling" amount="2" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                  <!-- extra spawns for higher difficulty/waves -->
+                  <CheckDifficultyAction MinDifficulty="40">
+                    <Success>
+                      <SpawnAction speciesname="mudraptor" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                    </Success>
+                  </CheckDifficultyAction>
+                  <CheckDataAction identifier="spawnwaves" condition="gt 1">
+                    <Success>
+                      <SpawnAction speciesname="mudraptor_unarmored" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                    </Success>                  
+                  </CheckDataAction>
+                  <SetDataAction identifier="waveinprogress" operation="Set" value="1" />
+                  <SetDataAction identifier="spawnwaves" operation="Add" value="1" />
+                  <WaitAction time="30" />
+                  <Goto name="preloop" />
+                </Success>          
+                <Failure>
+                  <WaitAction time="20" />              
+                  <SetDataAction identifier="waveinprogress" operation="Set" value="0" />
+                  <Goto name="preloop" />
+                </Failure>
+              </CheckDataAction>
+            </Success>
+            <Failure>
+              <WaitAction time="5" />
+              <Label name="preloop" />
+              <Goto name="loop" MaxTimes="3"/>
+            </Failure>
+          </RNGAction>
+        </Success>
+      </CheckDataAction>
+    </ScriptedEvent>   
+
+    <ScriptedEvent identifier="lairthreshersoutside">
+      <SetDataAction identifier="waveinprogress" operation="Set" value="0" />
+      <SetDataAction identifier="spawnwaves" operation="Set" value="0" />
+      <TagAction criteria="player" tag="player" />
+      <TagAction criteria="itemtag:laircore" tag="laircore" submarinetype="Outpost" />
+      <TriggerAction target1tag="player" target2tag="laircore" radius="800" />
+      <WaitAction time="5" />
+      <Label name="loop" />
+      <CheckDataAction identifier="spawnwaves" condition="lt 5">
+        <Success>
+          <RNGAction chance="0.50"> 
+            <Success>
+              <CheckDataAction identifier="waveinprogress" condition="neq 1">
+                <Success>
+                  <SpawnAction speciesname="tigerthresher" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                  <SpawnAction speciesname="tigerthresher_hatchling" amount="2" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                  <!-- extra spawns for higher difficulty/waves -->
+                  <CheckDifficultyAction MinDifficulty="60">
+                    <Success>
+                      <SpawnAction speciesname="bonethresher" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                    </Success>
+                  </CheckDifficultyAction>
+                  <CheckDataAction identifier="spawnwaves" condition="gt 1">
+                    <Success>
+                      <SpawnAction speciesname="tigerthresher" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                    </Success>                  
+                  </CheckDataAction>
+                  <SetDataAction identifier="waveinprogress" operation="Set" value="1" />
+                  <SetDataAction identifier="spawnwaves" operation="Add" value="1" />
+                  <WaitAction time="30" />
+                  <Goto name="preloop" />
+                </Success>          
+                <Failure>
+                  <WaitAction time="20" />              
+                  <SetDataAction identifier="waveinprogress" operation="Set" value="0" />
+                  <Goto name="preloop" />
+                </Failure>
+              </CheckDataAction>
+            </Success>
+            <Failure>
+              <WaitAction time="5" />
+              <Label name="preloop" />
+              <Goto name="loop" MaxTimes="3"/>
+            </Failure>
+          </RNGAction>
+        </Success>
+      </CheckDataAction>
+    </ScriptedEvent>    
+
+
     <!-- check if mutated crawler is inside the sub. CONCEAL Loop for crawler so it doesnt die??-->
     <ScriptedEvent identifier="capturelivecrawlerevent">
       <SetDataAction identifier="capturedlivetarget" operation="set" value="0" />
