@@ -1674,8 +1674,55 @@
           </RNGAction>
         </Success>
       </CheckDataAction>
-    </ScriptedEvent>    
-
+    </ScriptedEvent>
+    
+    <ScriptedEvent identifier="laircrawlerhusksoutside">
+      <SetDataAction identifier="waveinprogress" operation="Set" value="0" />
+      <SetDataAction identifier="spawnwaves" operation="Set" value="0" />
+      <TagAction criteria="player" tag="player" />
+      <TagAction criteria="itemtag:laircore" tag="laircore" submarinetype="Outpost" />
+      <TriggerAction target1tag="player" target2tag="laircore" radius="800" />
+      <WaitAction time="5" />
+      <Label name="loop" />
+      <CheckDataAction identifier="spawnwaves" condition="lt 5">
+        <Success>
+          <RNGAction chance="0.50"> 
+            <Success>
+              <CheckDataAction identifier="waveinprogress" condition="neq 1">
+                <Success>
+                  <SpawnAction speciesname="crawlerhusk" amount="2" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                  <!-- extra spawns for higher difficulty/waves -->
+                  <CheckDifficultyAction MinDifficulty="50">
+                    <Success>
+                      <SpawnAction speciesname="crawlerhusk" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                    </Success>
+                  </CheckDifficultyAction>
+                  <CheckDataAction identifier="spawnwaves" condition="gt 1">
+                    <Success>
+                      <SpawnAction speciesname="crawlerhusk" amount="1" SpawnLocation="OutsideOutpost" offset="1500" AllowInPlayerView="False" />
+                    </Success>                  
+                  </CheckDataAction>
+                  <SetDataAction identifier="waveinprogress" operation="Set" value="1" />
+                  <SetDataAction identifier="spawnwaves" operation="Add" value="1" />
+                  <WaitAction time="30" />
+                  <Goto name="preloop" />
+                </Success>          
+                <Failure>
+                  <WaitAction time="20" />              
+                  <SetDataAction identifier="waveinprogress" operation="Set" value="0" />
+                  <Goto name="preloop" />
+                </Failure>
+              </CheckDataAction>
+            </Success>
+            <Failure>
+              <WaitAction time="5" />
+              <Label name="preloop" />
+              <Goto name="loop" MaxTimes="3"/>
+            </Failure>
+          </RNGAction>
+        </Success>
+      </CheckDataAction>
+    </ScriptedEvent> 
 
     <!-- check if mutated crawler is inside the sub. CONCEAL Loop for crawler so it doesnt die??-->
     <ScriptedEvent identifier="capturelivecrawlerevent">
