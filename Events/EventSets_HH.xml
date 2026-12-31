@@ -22,9 +22,15 @@
     </EventSet>
     
     <!-- DESCENDANT MISSION EVENTS -->
-    <EventSet identifier="outpostevents.dlc.missionevents" locationtype="descendantoutpost" minleveldifficulty="0" maxleveldifficulty="100" allowatstart="true" chooserandom="true" onceperoutpost="true">
-      <ScriptedEvent identifier="missionevent_abandonedoutpostcyborgs" probability="0.1"  />
-      <ScriptedEvent identifier="missionevent_beaconstationcyborgs" probability="0.1"  />
+    <!-- Can also trigger in player-outposts after player has researched Rocket Launch Infrastructure -->
+    <EventSet identifier="outpostevents.dlc.missionevents.descendants" locationtype="descendantoutpost,playeroutpost" minleveldifficulty="0" maxleveldifficulty="100" allowatstart="true" chooserandom="true" eventCount="1" onceperoutpost="false">
+      <ScriptedEvent identifier="missionevent_killpentaliths" commonness="20" probability="0.2"/>
+      <ScriptedEvent identifier="missionevent_killcyberraptors" commonness="20" probability="0.2"/>
+      <ScriptedEvent identifier="missionevent_cargodescendantcybernetics" commonness="10" probability="0.2"/>
+    </EventSet>
+    <EventSet identifier="outpostevents.dlc.missionevents.descendants.cyberfiends" locationtype="descendantoutpost,playeroutpost" minleveldifficulty="35" maxleveldifficulty="100" allowatstart="true" chooserandom="true" eventCount="1" onceperoutpost="false">
+      <ScriptedEvent identifier="missionevent_abandonedoutpostcyborgs" probability="0.2" />
+      <ScriptedEvent identifier="missionevent_beaconstationcyborgs" probability="0.2" />
     </EventSet>
 
     <!-- RANDOM EVENTS -->
@@ -210,10 +216,29 @@
       <ScriptedEvent identifier="descendantsevent_separatistsoutpost" faction="separatists" />
     </EventSet>
 
-    <!-- always try to trigger after the requirements have been met -->
-    <EventSet identifier="outpostevents.dlc.descendantoutpostevents" locationtype="descendantoutpost" minleveldifficulty="7.5" maxleveldifficulty="100" onceperoutpost="false">
+    <!-- always try to trigger in Descendant outpost after the requirements have been met -->
+    <EventSet identifier="outpostevents.dlc.descendantoutpostevents.triggeralways" locationtype="descendantoutpost">
+      <ScriptedEvent identifier="alitaoptionaldialogue" />
+      <ScriptedEvent identifier="descendantrelationsmonitoring" />
       <ScriptedEvent identifier="dreamslostevent" />
       <ScriptedEvent identifier="falseflagevent" />
+      <ScriptedEvent identifier="rocketbuildinginstructions" />
+      <ScriptedEvent identifier="escalationevent" />
+      <ScriptedEvent identifier="unlockalientechevent_part2" />
+    </EventSet>
+    <!-- always try to trigger in player-owned outpost after the requirements have been met -->
+    <EventSet identifier="outpostevents.dlc.playerownedoutpost.triggeralways" locationtype="playeroutpost">
+      <ScriptedEvent identifier="unlockalientechevent_part1" />
+      <ScriptedEvent identifier="rocketlaunchdeal_coalition" />
+      <ScriptedEvent identifier="rocketlaunchdeal_separatists" />
+      <ScriptedEvent identifier="rocketlaunchdeal_clowns" />
+      <ScriptedEvent identifier="rocketlaunchdeal_cultists" />
+      <ScriptedEvent identifier="rocketbay_rocketconstruction" />
+      <ScriptedEvent identifier="rocketbay_dlcpostendingevent" />
+      <ScriptedEvent identifier="rocketlaunchdeal_descendantmerchant" />
+      <ScriptedEvent identifier="alitaoptionaldialogue_playeroutpost" />
+      <ScriptedEvent identifier="clowndecoration_unlock" />
+      <ScriptedEvent identifier="huskdecoration_unlock" />
     </EventSet>
 
     <!-- EVENTS THAT ONLY OCCUR IN PLAYER-OWNED OUTPOSTS -->
@@ -234,16 +259,84 @@
     <EventSet identifier="outpostevents.dlc.playerownedoutpost.resourceexchange.separatists" locationtype="playeroutpost" allowatstart="true" chooserandom="true">
       <ScriptedEvent identifier="resourceexchange_separatists_genericforweapons" commonness="150" probability="0.2" />
     </EventSet>
-
+    
+    <!-- Monster events, max one per visit. -->
+    <EventSet identifier="outpostevents.dlc.playerownedoutpost.monsters" locationtype="playeroutpost" chooserandom="true" eventcount="1" allowatstart="true">
+      <MonsterEvent characterfile="Swarmfeeder" minamount="4" maxamount="5" spawntype="mainpath,sidepath" commonness="150" probability="0.6" />
+      <MonsterEvent characterfile="Crawler_hatchling" minamount="1" maxamount="2" spawntype="mainpath,sidepath" commonness="50" probability="0.6" />
+      <MonsterEvent characterfile="Tigerthresher_hatchling" minamount="1" maxamount="2" spawntype="mainpath,sidepath" commonness="50" probability="0.6" />
+    </EventSet>
+    <!-- randomly spawning edible, passive fish, matching the fisher workstation resources per biome -->
+    <EventSet identifier="outpostevents.dlc.ediblefish.coldcaverns" biome="coldcaverns" locationtype="anyoutpost" allowatstart="true" chooserandom="false">
+      <MonsterEvent characterfile="Ferrulus" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Ferrulus" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Ferrulus" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Illusoroid" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Illusoroid" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Illusoroid" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+    </EventSet>
+    <EventSet identifier="outpostevents.dlc.ediblefish.europanridge" biome="europanridge" locationtype="anyoutpost" allowatstart="true" chooserandom="false">
+      <MonsterEvent characterfile="Ferrulus" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Ferrulus" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Ferrulus" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Illusoroid" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Illusoroid" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Illusoroid" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Tatterfish" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Tatterfish" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Tatterfish" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+    </EventSet>
+    <EventSet identifier="outpostevents.dlc.ediblefish.theaphoticplateau" biome="theaphoticplateau" locationtype="anyoutpost" allowatstart="true" chooserandom="false">
+      <MonsterEvent characterfile="Illusoroid" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Illusoroid" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Illusoroid" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Tatterfish" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Tatterfish" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Tatterfish" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Charyb" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Charyb" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Charyb" minamount="2" maxamount="3" spawntype="mainpath,sidepath" probability="0.5" />
+    </EventSet>
+    <EventSet identifier="outpostevents.dlc.ediblefish.thegreatsea" biome="thegreatsea" locationtype="anyoutpost" allowatstart="true" chooserandom="false">
+      <MonsterEvent characterfile="Charyb" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Charyb" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Charyb" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Ashacle" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Ashacle" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Ashacle" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+    </EventSet>
+    <EventSet identifier="outpostevents.dlc.ediblefish.hydrothermalwastes" biome="hydrothermalwastes" locationtype="anyoutpost" allowatstart="true" chooserandom="false">
+      <MonsterEvent characterfile="Ashacle" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Ashacle" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+      <MonsterEvent characterfile="Ashacle" minamount="3" maxamount="4" spawntype="mainpath,sidepath" probability="0.5" />
+    </EventSet>
+        
     <!-- outpost_introduction is triggered by acquisition events, but this serves as a fallback option in case it was not completed (for example: one player trying to do the event, another triggering a leave in MP) -->
-    <EventSet identifier="outpostevents.dlc.playerownedoutpost.introduction" locationtype="playeroutpost" chooserandom="false" additive="true">
+    <EventSet identifier="outpostevents.dlc.playerownedoutpost.introduction" locationtype="playeroutpost" chooserandom="false">
       <ScriptedEvent identifier="outpost_introduction" commonness="100" />
       <ScriptedEvent identifier="outpost_firstreturn" commonness="100" />
+      <ScriptedEvent identifier="outpost_crawlerattack" commonness="100" />
+      <ScriptedEvent identifier="outpost_outofmaterials" commonness="100" />
     </EventSet>
-    <!-- Events for dwellers' personal matters -->
-    <EventSet identifier="outpostevents.dlc.playerownedoutpost.dwellerpersonalmatters" locationtype="playeroutpost" chooserandom="true" onceperoutpost="true">
+    
+    <!-- Events for new recruitable dwellers -->
+    <EventSet identifier="outpostevents.dlc.playerownedoutpost.recruitnewdwellers" locationtype="playeroutpost" chooserandom="true" exhaustible="true">
+      <ScriptedEvent identifier="dwellerevent_dwellerapplicant_generic" commonness="100" probability="0.75" />
+    </EventSet>
+
+    <!-- Mutually exclusive events, only one of these gets picked -->
+    <EventSet identifier="outpostevents.dlc.playerownedoutpost.mutuallyexclusive.lowpop" locationtype="playeroutpost" MinPopulation="5" chooserandom="true">
+      <ScriptedEvent identifier="dwellerevent_huskinfection" probability="0.05" />
+      <ScriptedEvent identifier="dwellerevent_psychosis" probability="0.05" />
+      <ScriptedEvent identifier="dwellerevent_workplaceinjury" probability="0.1" />
       <ScriptedEvent identifier="dwellerevent_deeplyindebt" commonness="150" probability="0.2" />
       <ScriptedEvent identifier="dwellerevent_familyties" commonness="150" probability="0.2" />
+      <ScriptedEvent identifier="dwellerevent_drugaddiction" probability="0.1" />
+    </EventSet>
+    <EventSet identifier="outpostevents.dlc.playerownedoutpost.mutuallyexclusive.mediumpop" locationtype="playeroutpost" allowatstart="true" chooserandom="true" MinPopulation="8">
+      <ScriptedEvent identifier="playeroutpost_coalition_tax_collection" probability="0.1" />
+      <ScriptedEvent identifier="playeroutpost_separatist_tax_collection" probability="0.1" />
+      <ScriptedEvent identifier="dwellerevent_fire" probability="0.1" />
     </EventSet>
     <!-- Continuation events that always trigger when you revisit certain player-owned outpost -->
     <EventSet identifier="outpostevents.dlc.playerownedoutpost.dwellerpersonalmatters.continuationevents" locationtype="playeroutpost" chooserandom="false">
